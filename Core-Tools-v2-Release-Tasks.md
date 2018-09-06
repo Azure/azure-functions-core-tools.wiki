@@ -9,6 +9,10 @@ Azure.Functions.Cli.win-x64.{version}.zip
 Azure.Functions.Cli.win-x86.{version}.zip
 ```
 
+
+- [ ] Update tooling feed here https://github.com/Azure/azure-functions-tooling-feed
+
+
 - [ ] Update npm
 
 ```bash

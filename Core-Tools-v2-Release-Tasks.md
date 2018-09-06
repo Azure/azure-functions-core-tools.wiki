@@ -1,3 +1,4 @@
+- [ ] Create a github release and tag.
 
 - [ ] Upload Core Tools zip packages to CDN. This has to include:
 

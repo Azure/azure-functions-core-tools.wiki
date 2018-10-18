@@ -45,6 +45,7 @@ python driver.py {version}
 cd artifacts
 repoapi_client -config bionic.config.json -addfile azure-functions-core-tools_{version}.deb
 repoapi_client -config artful.config.json -addfile azure-functions-core-tools_{version}.deb
+repoapi_client -config xenial.config.json -addfile azure-functions-core-tools_{version}.deb
 ```
 
 - [ ] Update Chocolatey

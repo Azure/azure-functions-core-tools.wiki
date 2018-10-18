@@ -18,7 +18,7 @@ Azure.Functions.Cli.win-x86.{version}.zip
 
 ```bash
 cd src/Azure.Functions.Cli/npm
-npm publish --tag core
+npm publish
 ```
 
 - [ ] Update Homebrew

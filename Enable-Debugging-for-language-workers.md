@@ -15,3 +15,11 @@ func start --language-worker -- "--inspect=5858"
 func host start \
   --language-worker -- "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005"
 ```
+
+## Python
+
+```bash
+# Where 5005 is the java debug port. 
+func host start \
+  --language-worker -- "-m ptvsd --server --port 9091"
+```

@@ -19,7 +19,7 @@ func host start \
 ## Python
 
 ```bash
-# Where 9091 is the python debug port. 
+# Where 9091 is the python debug port you can attach to. 
 func host start \
   --language-worker -- "-m ptvsd --server --port 9091"
 ```

@@ -19,7 +19,7 @@ func host start \
 ## Python
 
 ```bash
-# Where 5005 is the java debug port. 
+# Where 9091 is the python debug port. 
 func host start \
   --language-worker -- "-m ptvsd --server --port 9091"
 ```

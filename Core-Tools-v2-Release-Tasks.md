@@ -18,6 +18,7 @@ Azure.Functions.Cli.win-x86.{version}.zip
 
 ```bash
 cd src/Azure.Functions.Cli/npm
+# update version in package.json
 npm publish
 ```
 

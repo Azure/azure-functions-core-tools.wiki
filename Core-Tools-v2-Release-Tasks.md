@@ -59,7 +59,7 @@ repoapi_client -config stretch.config.json -addfile azure-functions-core-tools_{
 ```powershell
 # On a Windows machine
 # First time setup
-git clone git@github.com:ahmelsayed/publish-script.git
+git clone https://github.com/ahmelsayed/publish-script.git
 cd publish-script
 python3 -m venv publish_venv
 publish_venv/Script/activate

@@ -67,7 +67,7 @@ pip install wget
 
 # Everytime after that, make sure to source your venv above
 python driver.py {version}
-cd artifacts
+cd artifact
 
 choco push azure-functions-core-tools.{version}.nupkg -k {api key}
 ```

@@ -62,7 +62,7 @@ repoapi_client -config stretch.config.json -addfile azure-functions-core-tools_{
 git clone https://github.com/ahmelsayed/publish-script.git
 cd publish-script
 python3 -m venv publish_venv
-publish_venv/Scripts/activate
+publish_venv\Scripts\activate
 pip install wget
 
 # Everytime after that, make sure to source your venv above

@@ -52,7 +52,9 @@ repoapi_client -config artful.config.json -addfile azure-functions-core-tools_{v
 repoapi_client -config xenial.config.json -addfile azure-functions-core-tools_{version}.deb
 repoapi_client -config cosmic.config.json -addfile azure-functions-core-tools_{version}.deb
 repoapi_client -config stretch.config.json -addfile azure-functions-core-tools_{version}.deb
+repoapi_client -config disco.config.json -addfile azure-functions-core-tools_{version}.deb
 ```
+
 
 - [ ] Update Chocolatey
 

@@ -36,13 +36,13 @@ And update the version and sha2 like in [this commit](https://github.com/Azure/h
 - [ ] Update APT
 
 ```bash
-# On a debian/ubuntu machine
+# On a ubuntu machine
 # First time setup
 git clone git@github.com:ahmelsayed/publish-script.git
 cd publish-script
 python3 -m venv publish_venv
 source publish_venv/bin/activate
-pip install wget
+pip install wget adal
 
 # Everytime after that, make sure to source your venv above
 python driver.py {version}

@@ -1,13 +1,13 @@
 - [ ] Create a github release and tag. Please add brief release notes for the new release.
 
-- [ ] Upload Core Tools zip packages to CDN. This has to include:
+- [ ] Make sure all needed packages are on CDN. This has to include:
 
 ```
-Azure.Functions.Cli.linux-x64.{version}.zip
-Azure.Functions.Cli.no-runtime.{version}.zip
-Azure.Functions.Cli.osx-x64.{version}.zip
-Azure.Functions.Cli.win-x64.{version}.zip
-Azure.Functions.Cli.win-x86.{version}.zip
+https://functionscdn.azureedge.net/public/{version}/Azure.Functions.Cli.linux-x64.{version}.zip
+https://functionscdn.azureedge.net/public/{version}/Azure.Functions.Cli.no-runtime.{version}.zip
+https://functionscdn.azureedge.net/public/{version}/Azure.Functions.Cli.osx-x64.{version}.zip
+https://functionscdn.azureedge.net/public/{version}/Azure.Functions.Cli.win-x64.{version}.zip
+https://functionscdn.azureedge.net/public/{version}/Azure.Functions.Cli.win-x86.{version}.zip
 ```
 
 

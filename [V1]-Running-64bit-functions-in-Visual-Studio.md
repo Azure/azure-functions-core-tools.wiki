@@ -1,0 +1,1 @@
+Moved to [[Running 64bit functions in Visual Studio]]

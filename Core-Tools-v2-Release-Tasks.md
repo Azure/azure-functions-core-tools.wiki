@@ -73,3 +73,8 @@ cd artifact
 
 choco push azure-functions-core-tools.{version}.nupkg -k {api key}
 ```
+
+
+- [ ] Update Winget
+
+Create a new version manifest under https://github.com/microsoft/winget-pkgs/tree/master/manifests/Microsoft/AzureFunctionsCoreTools

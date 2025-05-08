@@ -34,8 +34,6 @@ An alternative, and faster approach that just builds the CLI for your platform:
   - Use the appropriate runtime for your platform i.e. `osx-x64`, `linux-x64`, `win-x64`, `win-arm64`
 - `export FUNC_PATH=/tmp/cli/func`
 
-> NOTE: Similar to the note above, do not use `--framework net8.0`
-
 ### Run
 
 After you have built the CLI and set `FUNC_PATH`, you can run the CLI like normal e.g:

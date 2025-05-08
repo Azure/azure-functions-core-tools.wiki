@@ -25,10 +25,6 @@ The build.p1s script is used in the CI pipelines to build the Core Tools CLI for
 1. Set `FUNC_PATH` to the path of the CLI for your choosen platform from the `artifacts` folder
    - `export FUNC_PATH=/Users/likasem/source/functions/azure-functions-core-tools/artifacts/osx-arm64/func`
 
-> NOTE: Do **not** use the `_net8` artifacts for testing, the templates folder does not get copied into the `_net8` artifacts;
-> and when you try to run the CLI with the `_net8` artifacts, you will get an error:
-> `No templates or subcommands found matching: 'func'.`. TBD if this is a bug or expected.
-
 #### Use dotnet build & publish
 
 An alternative, and faster approach that just builds the CLI for your platform:

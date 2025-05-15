@@ -30,7 +30,7 @@ The build.p1s script is used in the CI pipelines to build the Core Tools CLI for
 An alternative, and faster approach that just builds the CLI for your platform:
 
 - `dotnet build Azure.Functions.Cli.sln`
-- `dotnet publish src/Azure.Functions.Cli/Azure.Functions.Cli.csproj --runtime osx-arm64 --framework net6.0 --output /tmp/cli`
+- `dotnet publish src/Cli/func/Azure.Functions.Cli.csproj --runtime osx-arm64 --output /tmp/cli`
   - Use the appropriate runtime for your platform i.e. `osx-x64`, `linux-x64`, `win-x64`, `win-arm64`
 - `export FUNC_PATH=/tmp/cli/func`
 

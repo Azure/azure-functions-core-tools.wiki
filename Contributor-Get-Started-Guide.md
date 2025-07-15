@@ -71,6 +71,14 @@ Unhandled exception. System.ComponentModel.Win32Exception (2): No such file or d
 
 //TODO: investigate and provide a solution
 
-### Cannot use .net 8 artifacts
+### OSX Only: Apple malware warning
 
-//TODO: investigate why that is and if it's expected?
+If you're trying to test a pre-build of Core Tools that you downloaded from the CI pipeline, you may get an error message:
+
+`Apple could not verify “func” is free of malware that may harm your Mac or compromise your privacy.`
+
+This is because the packages you're downloading are not notarized and are getting flagged by Gatekeeper. You can remove the quarantine for that by using:
+
+- `xattr -r -d com.apple.quarantine <path-to-func-cli-folder>`
+
+> Note: do this at your own risk and if you're confident of the source you're getting the CLI from.

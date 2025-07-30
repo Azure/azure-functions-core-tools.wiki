@@ -1,6 +1,6 @@
 ## dotnet
 
-To debug a C# function, you just need to attach the C# debugger to the `func` process.
+Refer to the instructions outlined in the [official docs](https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-process-guide?tabs=hostbuilder%2Cwindows#debugging).
 
 ## node
 ```bash

@@ -13,7 +13,7 @@ Get started guide for Functions Core Tools developers and contributors.
 ### Build
 
 - `dotnet build Azure.Functions.Cli.sln`
-- `dotnet publish src/Cli/func --runtime osx-arm64 --output /tmp/cli`
+- `dotnet publish src/Cli/func --runtime osx-arm64 --sc --output /tmp/cli`
   - Use the appropriate runtime for your platform i.e. `osx-x64`, `linux-x64`, `win-x64`, `win-arm64`
 - `export FUNC_PATH=/tmp/cli/func`
 

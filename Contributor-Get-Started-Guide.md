@@ -4,8 +4,8 @@ Get started guide for Functions Core Tools developers and contributors.
 
 ## Pre-requisites
 
-- .NET Core Framework v3.1.0
 - .NET 6.0
+- .NET 8.0
 - .NET 8.0
 
 ## Installation

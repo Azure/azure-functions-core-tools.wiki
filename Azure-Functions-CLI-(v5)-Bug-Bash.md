@@ -1,0 +1,454 @@
+# Azure Functions CLI v5 — Bug Bash
+
+Welcome! This document walks you through installing the new `func` CLI (v5),
+poking at every command surface, and running an end-to-end "init → new → run →
+pack" flow for each supported stack (Go, Node, Python, .NET).
+
+The v5 CLI is a ground-up rebuild on .NET 10 with a workload-based
+extensibility model. v4 is still the way to package and publish today, so the
+E2E flow uses v5 for `init` / `new` / `run` and v4 for `func pack`.
+
+> **Scope.** Test what's documented here. If you find something weird outside
+> the scripted flows, even better, log it!
+
+---
+
+## 1. Prerequisites
+
+Install whichever of these you need for the flows you plan to test:
+
+| Tool | Why | Notes |
+|---|---|---|
+| **v4 Core Tools** | `func pack` (v5 doesn't ship pack yet) | `npm i -g azure-functions-core-tools@4 --unsafe-perm true`. Keep it on `PATH` as `func` won't work, see [§7](#7-end-to-end-flows-per-stack). |
+| **.NET 10 SDK** | dotnet stack | See `global.json` for the exact pinned version. |
+| **Node.js 20+** | node stack | LTS is fine. |
+| **Python 3.11+** | python stack | A venv-capable install. |
+| **Go 1.22+** | go stack | Only needed if you're testing the Go flow. |
+| **PowerShell 7+** *or* **bash/zsh** | Install scripts | One of them; the installer supports both. |
+
+You'll also want a clean working directory you don't mind throwing away.
+Suggested:
+
+```bash
+mkdir -p ~/func-bug-bash && cd ~/func-bug-bash
+```
+
+---
+
+## 2. Install the v5 CLI
+
+The installer auto-detects OS / arch, downloads the latest **5.x** release from
+GitHub, drops it in `~/.azure-functions`, and adds that to `PATH`.
+
+### PowerShell (Windows, macOS, Linux)
+
+```powershell
+irm https://aka.ms/func-cli/install.ps1 | iex
+```
+
+### Bash (macOS, Linux)
+
+```bash
+curl -sSL https://aka.ms/func-cli/install.sh | bash
+source ~/.bashrc   # or ~/.zshrc, depending on your shell
+```
+
+### Useful install options
+
+| Goal | PowerShell | Bash |
+|---|---|---|
+| Install a pre-release | `& ([scriptblock]::Create((irm https://aka.ms/func-cli/install.ps1))) -Prerelease` | `PRERELEASE=true curl -sSL https://aka.ms/func-cli/install.sh \| bash` |
+| Pin a specific version | `... -Version 5.0.0-preview.1` | `VERSION=5.0.0-preview.1 curl -sSL https://aka.ms/func-cli/install.sh \| bash` |
+| Custom install directory | `... -InstallDir ~/func5` | `INSTALL_DIR=~/func5 curl -sSL https://aka.ms/func-cli/install.sh \| bash` |
+
+### Verify
+
+```bash
+func --version            # prints just the version
+func --verbose            # prints version + runtime + install details
+func help                 # full command tree
+```
+
+Things to file bugs on:
+
+- Installer fails to detect your OS / arch.
+- `PATH` is not updated after sourcing your profile (bash) or opening a new
+  PowerShell window.
+- `func --version` reports something other than what you asked for.
+- On macOS, you hit a Gatekeeper / quarantine prompt (the installer is
+  supposed to strip the quarantine xattr).
+
+---
+
+## 2.5 Workload feed configuration
+
+Bug-bash workload builds are **not** on NuGet.org. They live on our internal
+Azure DevOps feed, and they're published as pre-release versions. Rather than
+pass `--source` on every command, set the catalog feed once via env var and
+just pass `--prerelease` where it's needed.
+
+**Feed URL (v3 index):**
+
+```text
+<TODO: ADO v3 feed URL, e.g. https://pkgs.dev.azure.com/<org>/<project>/_packaging/<feed>/nuget/v3/index.json>
+```
+
+**Authentication:** *<TODO: confirm whether the feed needs a PAT. If yes,
+testers will need a PAT with `Packaging (read)` scope and should configure it
+via `dotnet nuget add source` or a `NuGet.Config` next to where they run
+`func`.>*
+
+### Quick setup
+
+Export the catalog source once for your shell session:
+
+```bash
+# bash / zsh
+export FUNC_CLI_WORKLOADS_SOURCE="<TODO-feed-url>"
+
+# PowerShell
+$env:FUNC_CLI_WORKLOADS_SOURCE = "<TODO-feed-url>"
+
+# Sanity check that the feed is reachable:
+func workload search --prerelease
+```
+
+> The CLI binds `FUNC_CLI_WORKLOADS_SOURCE` as the default catalog
+> source, so every `workload install` / `update` / `search` / `setup` command
+> below picks it up automatically. You still need `--prerelease` because the
+> bug-bash builds are published as pre-release versions. To override the
+> feed for a single command, pass `--source <other-feed-or-folder>`.
+
+---
+
+## 3. v5 vs v4 on the same machine
+
+The v5 CLI installs to `~/.azure-functions/func`. v4 ships via npm and lives
+wherever npm puts global binaries. Both are named `func`, so **whichever is
+earlier on `PATH` wins**.
+
+For the bug bash, the cleanest setup is:
+
+```bash
+# Make v5 the default `func`...
+func --version            # should print 5.x
+
+# ...and call v4 explicitly when packing:
+which -a func             # confirm both are on PATH
+$(npm bin -g)/func --version   # should print 4.x
+```
+
+For the E2E flows below, I'll call v5 as `func` and v4 as `func4` (you can
+alias it in your shell: `alias func4="$(npm bin -g)/func"`).
+
+---
+
+## 4. Commands to exercise
+
+For every command, run it with no args, with `--help`, with a bad value, and
+with `Ctrl+C` mid-flight. We care about:
+
+- Help text is accurate and matches what the command actually does.
+- Errors are actionable: they tell you *what to do next*.
+- `Ctrl+C` exits cleanly (no stack trace, non-zero exit code).
+- Colors / icons render correctly. Try `NO_COLOR=1 func ...` and a non-TTY
+  pipe (`func help | cat`).
+
+### Top-level
+
+| Command | Try |
+|---|---|
+| `func` | No args, should show help. |
+| `func help [command]` | `func help`, `func help workload`, `func help bogus`. |
+| `func --version` / `func --verbose` | Both forms. |
+| `func version` | Same output as `--version`. |
+
+### Setup
+
+`func setup` prepares the local machine: host, extension bundle, and (since
+5.0.0) the matching stack workload for your project.
+
+```bash
+func setup --help
+func setup                              # interactive, detects from local.settings.json
+func setup --features node --prerelease
+func setup --features python,host --prerelease
+func setup --features runtime --prerelease
+func setup --non-interactive --yes --prerelease
+func setup --profile <profile-name> --prerelease
+```
+
+### Profiles
+
+```bash
+func profile list
+func profile show <profile>
+func profile set <profile>
+```
+
+### Workloads
+
+The full lifecycle of installable language workloads and tooling.
+
+```bash
+func workload search --prerelease
+func workload search dotnet --prerelease
+func workload list                      # what's installed
+func workload list --verbose            # include version + install path
+func workload install <id> --prerelease
+func workload install ./path/to/local.nupkg
+func workload install <id> --version <semver> --prerelease
+func workload install <id> --prerelease --exact
+func workload install <id> --prerelease --force
+func workload update <id> --prerelease
+func workload uninstall <id>
+func workload prune                     # remove inactive side-by-side installs
+```
+
+Aliases to try as `<id>`: `dotnet`, `node`, `python`, `go`.
+
+Edge cases worth pushing on:
+
+- Install something, then install the same alias again, expect "already
+  installed" rather than a duplicate.
+- Install with `--force` after a successful install.
+- `func workload uninstall` on something not installed.
+- `func workload install bogus-package` (resolution failure).
+- `func workload install <id> --source ./does-not-exist`.
+
+### Init / New / Run
+
+These are the project-level commands. They require a stack workload to be
+installed first (see §7).
+
+```bash
+func init --help
+func new --help
+func run --help                         # also aliased as `func start`
+```
+
+### Quickstart
+
+`func quickstart` fetches a CDN-hosted manifest of complete function-app
+templates and scaffolds the selected one into a target directory.
+
+```bash
+func quickstart --help
+func quickstart list                       # browse available templates
+func quickstart list --language python
+func quickstart info <template-id>         # details for one template
+func quickstart                            # interactive, prompts for choices
+func quickstart --template <template-id> ./my-app   # skip all prompts
+func quickstart --language python --resource http
+func quickstart --iac bicep
+func quickstart --search durable
+func quickstart --fetch git                # force git instead of http
+```
+
+Things to push on:
+
+- Run with no installed stack workload, expect a clear "install a stack
+  first" hint.
+- `--template` with an unknown id errors clearly.
+- Scaffolding into a non-empty directory: expected behaviour vs `--force`.
+- Filters combine sanely (`--language`, `--resource`, `--iac`, `--search`).
+- After scaffolding, the project should be runnable end-to-end (see §7).
+
+---
+
+## 5. Cross-cutting things to test
+
+These apply to every command:
+
+| Area | How to test |
+|---|---|
+| **Cancellation** | Start a long-running command (`func setup`, `func workload install ...`), hit `Ctrl+C`. Expect a graceful exit (no stack trace, non-zero exit code). |
+| **Colors / themes** | Run with `NO_COLOR=1`. Pipe through `cat`. Both should produce readable, unstyled output. |
+| **Non-TTY** | Run any interactive prompt with stdin redirected from `/dev/null`, expect a clear "non-interactive, please pass `--xyz`" error, not a hang. |
+| **Telemetry opt-out** | Set `FUNC_CLI_TELEMETRY_OPTOUT=1` (or the legacy `FUNCTIONS_CORE_TOOLS_TELEMETRY_OPTOUT=1`) and run any command. Nothing should change in the user-facing output, but telemetry should be off. |
+| **Help discoverability** | For every subcommand, `--help` describes every option, and `func help <command>` matches it. |
+| **Error text** | Errors should say *what to do next*. "Run `func workload install node`" is good; a bare exception message is a bug. |
+
+---
+
+## 6. Output modes for `func run`
+
+`func run --output <mode>` supports three modes. Test all three:
+
+```bash
+func run --output compact     # default: interactive TUI
+func run --output plain       # line-based, for CI / non-TTY
+func run --output json        # one JSON event per line
+```
+
+For `json`, validate with:
+
+```bash
+func run --output json | jq -c .   # every line parses as JSON
+```
+
+---
+
+## 7. End-to-end flows per stack
+
+The pattern for each stack is identical:
+
+1. Install the v5 stack workload.
+2. `func init` a new project.
+3. `func new` to add an HTTP trigger.
+4. `func run` to boot it locally and curl the trigger.
+5. `func4 pack` (v4) to produce a deployable zip.
+
+Open a fresh directory per stack so they don't tangle:
+
+```bash
+cd ~/func-bug-bash
+mkdir node-app python-app dotnet-app go-app
+```
+
+### 7.1 Node
+
+```bash
+func workload install node --prerelease
+
+cd ~/func-bug-bash/node-app
+func init --stack node --language javascript
+func new --template "HTTP trigger" --name hello
+func run
+
+# In another shell:
+curl http://localhost:7071/api/hello
+
+# Stop the host with Ctrl+C, then pack with v4:
+func4 pack
+ls *.zip
+```
+
+Repeat with `--language typescript` in a sibling directory.
+
+### 7.2 Python
+
+```bash
+func workload install python --prerelease
+
+cd ~/func-bug-bash/python-app
+python -m venv .venv && source .venv/bin/activate
+func init --stack python
+func new --template "HTTP trigger" --name hello
+func run
+
+curl http://localhost:7071/api/hello
+
+# Ctrl+C, then:
+func4 pack --python
+ls *.zip
+```
+
+### 7.3 .NET
+
+```bash
+func workload install dotnet --prerelease
+
+cd ~/func-bug-bash/dotnet-app
+func init --stack dotnet --language C#
+func new --template "HTTP trigger" --name Hello
+func run
+
+curl http://localhost:7071/api/Hello
+
+# Ctrl+C, then:
+func4 pack
+ls *.zip
+```
+
+Also try `--language F#` in a sibling directory.
+
+### 7.4 Go
+
+```bash
+func workload install go --prerelease
+
+cd ~/func-bug-bash/go-app
+func init --stack go
+func new --template "HTTP trigger" --name hello
+func run
+
+curl http://localhost:7071/api/hello
+
+# Ctrl+C, then:
+func4 pack
+ls *.zip
+```
+
+### What to look for in each flow
+
+- `func init` creates a sensible project layout. Files match what a real
+  developer would expect for that stack.
+- `func init --force` on a non-empty directory wipes it (except `.git`) and
+  re-initializes cleanly.
+- `func new` lists templates when run without `--template`, and the chosen
+  template scaffolds without errors.
+- `func run` boots the host, the trigger responds at `http://localhost:7071/...`,
+  and `Ctrl+C` shuts it down cleanly.
+- `func run --port 0` picks a free port; `--port 7071` errors clearly if the
+  port is taken.
+- `func4 pack` succeeds against the v5-initialized project (no schema
+  mismatch, no missing files).
+- The packed zip deploys (optional but valuable). If you have an Azure
+  subscription, `az functionapp deployment source config-zip ...` should
+  work.
+
+---
+
+## 8. Reporting bugs, issues, and suggestions
+
+**Please file everything as a GitHub issue.** Bugs, papercuts, confusing
+output, missing features, doc gaps, naming nits, all of it. We'll triage
+incoming issues throughout the bug bash and fix as many as we can before
+the next drop, so the faster you file, the better the chance it lands.
+
+File at <https://github.com/Azure/azure-functions-core-tools/issues> with
+the **`v5`** label (and `bug` / `enhancement` / `documentation` as
+appropriate).
+
+For each report, include:
+
+- `func --verbose` output (version + RID).
+- Exact command line and full output. For colored output, copy with `NO_COLOR=1`.
+- OS, shell, and (for stack-specific bugs) the runtime version of the stack.
+- Repro steps minimised to the smallest sequence that triggers the issue.
+- For crashes, attach the stack trace and, if possible, re-run with
+  `--verbose` and include that output.
+
+Don't sit on a "maybe it's just me" issue, file it. Duplicates are easy to
+close; missing reports are not.
+
+---
+
+## 9. Cleanup
+
+When you're done:
+
+```bash
+# Uninstall installed workloads
+func workload list                # see what's there
+func workload uninstall dotnet
+func workload uninstall node
+func workload uninstall python
+func workload uninstall go
+func workload prune
+
+# Remove the v5 install entirely
+rm -rf ~/.azure-functions
+
+# Clean up the bug-bash sandbox
+rm -rf ~/func-bug-bash
+```
+
+If you edited your shell profile via the installer, also remove the
+`export PATH="$HOME/.azure-functions:$PATH"` line it appended to
+`~/.bashrc` / `~/.zshrc`.
+
+---
+
+Thanks for bug-bashing! 🐛🔨

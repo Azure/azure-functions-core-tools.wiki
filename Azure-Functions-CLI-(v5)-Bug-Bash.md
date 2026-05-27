@@ -171,6 +171,7 @@ func setup --help
 func setup                              # interactive, detects from local.settings.json
 func setup --features node --prerelease
 func setup --features python,host --prerelease
+func setup --features python,node,go --prerelease
 func setup --features runtime --prerelease
 func setup --non-interactive --yes --prerelease
 func setup --profile <profile-name> --prerelease

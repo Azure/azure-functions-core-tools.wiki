@@ -1,5 +1,3 @@
-# Azure Functions CLI v5 — Bug Bash
-
 Welcome! This document walks you through installing the new `func` CLI (v5),
 poking at every command surface, and running an end-to-end "init → new → run →
 pack" flow for each supported stack (Go, Node, Python, .NET).

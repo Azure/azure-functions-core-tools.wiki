@@ -48,23 +48,25 @@ GitHub, drops it in `~/.azure-functions`, and adds that to `PATH`.
 ### PowerShell (Windows, macOS, Linux)
 
 ```powershell
-irm https://aka.ms/func-cli/install.ps1 | iex
+& ([scriptblock]::Create((irm https://aka.ms/func-cli/install.ps1))) -Source jviau/azure-functions-core-tools -Prerelease
 ```
 
 ### Bash (macOS, Linux)
 
 ```bash
-curl -sSL https://aka.ms/func-cli/install.sh | bash
+curl -sSL https://aka.ms/func-cli/install.sh | PRERELEASE=true SOURCE=jviau/azure-functions-core-tools bash
 source ~/.bashrc   # or ~/.zshrc, depending on your shell
 ```
 
 ### Useful install options
 
-| Goal | PowerShell | Bash |
-|---|---|---|
-| Install a pre-release | `& ([scriptblock]::Create((irm https://aka.ms/func-cli/install.ps1))) -Prerelease` | `PRERELEASE=true curl -sSL https://aka.ms/func-cli/install.sh \| bash` |
-| Pin a specific version | `... -Version 5.0.0-preview.1` | `VERSION=5.0.0-preview.1 curl -sSL https://aka.ms/func-cli/install.sh \| bash` |
-| Custom install directory | `... -InstallDir ~/func5` | `INSTALL_DIR=~/func5 curl -sSL https://aka.ms/func-cli/install.sh \| bash` |
+These m
+
+| Option | PowerShell | Bash |
+|--------|-----------|------|
+| Include pre-releases | `& ([scriptblock]::Create((irm https://aka.ms/func-cli/install.ps1))) -Prerelease` | `curl -sSL https://aka.ms/func-cli/install.sh \| PRERELEASE=true bash` |
+| Specific version | `& ([scriptblock]::Create((irm https://aka.ms/func-cli/install.ps1))) -Version 5.0.0` | `curl -sSL https://aka.ms/func-cli/install.sh \| VERSION=5.0.0 bash` |
+| Custom install directory | `& ([scriptblock]::Create((irm https://aka.ms/func-cli/install.ps1))) -InstallDir ~/my-tools` | `curl -sSL https://aka.ms/func-cli/install.sh \| INSTALL_DIR=~/my-tools bash` |
 
 ### Verify
 

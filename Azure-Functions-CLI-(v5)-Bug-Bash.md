@@ -1,4 +1,4 @@
-# The CLI installation script & workloads will not be available till 2PM!
+# 🚨 The CLI installation script & workloads will not be available till 2PM PST ! 🚨
 
 Quick Reference:
 

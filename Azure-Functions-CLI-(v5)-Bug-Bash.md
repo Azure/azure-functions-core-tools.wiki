@@ -225,7 +225,7 @@ func run --help                         # also aliased as `func start`
 ```
 
 ### Quickstart
-Set environment variable - `$env:FUNC_QUICKSTART_MANIFEST_URL = "https://github.com/Azure/azure-functions-templates/blob/manvkaur/update-manifest-ref/Functions.Templates/Template-Manifest/manifest.json"` until we update the CDN.
+Set environment variable - `$env:FUNC_QUICKSTART_MANIFEST_URL = "https://raw.githubusercontent.com/Azure/azure-functions-templates/manvkaur/update-manifest-ref/Functions.Templates/Template-Manifest/manifest.json"` until we update the CDN.
 
 `func quickstart` fetches a CDN-hosted manifest of complete function-app
 templates and scaffolds the selected one into a target directory.

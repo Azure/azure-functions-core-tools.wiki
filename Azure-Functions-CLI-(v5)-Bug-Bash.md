@@ -1,7 +1,7 @@
 Quick Reference:
 
 - CLI docs: https://aka.ms/func-cli
-- File an issue: https://github.com/Azure/azure-functions-core-tools/issues/new?template=03-v5-bug-report.yml
+- File an issue: https://aka.ms/func-cli/file-an-issue
 
 ---
 

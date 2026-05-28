@@ -1,3 +1,5 @@
+# The CLI installation script & workloads will not be available till 2PM!
+
 Quick Reference:
 
 - CLI docs: https://aka.ms/func-cli

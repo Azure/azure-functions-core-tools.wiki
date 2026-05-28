@@ -81,9 +81,8 @@ Things to file bugs on:
 ## 2.5 Workload feed configuration
 
 Bug-bash workload builds are **not** on NuGet.org. They live on our internal
-Azure DevOps feed, and they're published as pre-release versions. Rather than
-pass `--source` on every command, set the catalog feed once via env var and
-just pass `--prerelease` where it's needed.
+Azure DevOps feed. Rather than pass `--source` on every command, set the
+catalog feed once via env var.
 
 **Feed URL (v3 index):**
 
@@ -108,14 +107,14 @@ export FUNC_CLI_WORKLOADS_SOURCE="<TODO-feed-url>"
 $env:FUNC_CLI_WORKLOADS_SOURCE = "<TODO-feed-url>"
 
 # Sanity check that the feed is reachable:
-func workload search --prerelease
+func workload search
 ```
 
 > The CLI binds `FUNC_CLI_WORKLOADS_SOURCE` as the default catalog
 > source, so every `workload install` / `update` / `search` / `setup` command
-> below picks it up automatically. You still need `--prerelease` because the
-> bug-bash builds are published as pre-release versions. To override the
-> feed for a single command, pass `--source <other-feed-or-folder>`.
+> below picks it up automatically. Prerelease versions are included by
+> default. To override the feed for a single command, pass
+> `--source <other-feed-or-folder>`.
 
 ---
 
@@ -169,12 +168,12 @@ with `Ctrl+C` mid-flight. We care about:
 ```bash
 func setup --help
 func setup                              # interactive, detects from local.settings.json
-func setup --features node --prerelease
-func setup --features python,host --prerelease
-func setup --features python,node,go --prerelease
-func setup --features runtime --prerelease
-func setup --non-interactive --yes --prerelease
-func setup --profile <profile-name> --prerelease
+func setup --features node
+func setup --features python,host
+func setup --features python,node,go
+func setup --features runtime
+func setup --non-interactive --yes
+func setup --profile <profile-name>
 ```
 
 ### Profiles
@@ -190,15 +189,15 @@ func profile set <profile>
 The full lifecycle of installable language workloads and tooling.
 
 ```bash
-func workload search --prerelease
-func workload search dotnet --prerelease
+func workload search
+func workload search dotnet
 func workload list                      # what's installed
-func workload install <id> --prerelease
+func workload install <id>
 func workload install ./path/to/local.nupkg
-func workload install <id> --version <semver> --prerelease
-func workload install <id> --prerelease --exact
-func workload install <id> --prerelease --force
-func workload update <id> --prerelease
+func workload install <id> --version <semver>
+func workload install <id> --exact
+func workload install <id> --force
+func workload update <id>
 func workload uninstall <id>
 func workload prune                     # remove inactive side-by-side installs
 ```
@@ -307,7 +306,7 @@ mkdir node-app python-app dotnet-app go-app
 ### 7.1 Node
 
 ```bash
-func workload install node --prerelease
+func workload install node
 
 cd ~/func-bug-bash/node-app
 func init --stack node --language javascript # try variations such as typescript, ts, js
@@ -327,7 +326,7 @@ Repeat with `--language typescript` in a sibling directory.
 ### 7.2 Python
 
 ```bash
-func workload install python --prerelease
+func workload install python
 
 cd ~/func-bug-bash/python-app
 python -m venv .venv && source .venv/bin/activate
@@ -345,7 +344,7 @@ ls *.zip
 ### 7.3 .NET
 
 ```bash
-func workload install dotnet --prerelease
+func workload install dotnet
 
 cd ~/func-bug-bash/dotnet-app
 func init --stack dotnet --language C#
@@ -364,7 +363,7 @@ Also try `--language F#` in a sibling directory.
 ### 7.4 Go
 
 ```bash
-func workload install go --prerelease
+func workload install go
 
 cd ~/func-bug-bash/go-app
 func init --stack go

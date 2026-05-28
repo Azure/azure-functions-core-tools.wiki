@@ -96,13 +96,10 @@ catalog feed once via env var.
 **Feed URL (v3 index):**
 
 ```text
-<TODO: ADO v3 feed URL, e.g. https://pkgs.dev.azure.com/<org>/<project>/_packaging/<feed>/nuget/v3/index.json>
+https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json
 ```
 
-**Authentication:** *<TODO: confirm whether the feed needs a PAT. If yes,
-testers will need a PAT with `Packaging (read)` scope and should configure it
-via `dotnet nuget add source` or a `NuGet.Config` next to where they run
-`func`.>*
+**Authentication:** Feed is public. No auth should be needed.
 
 ### Quick setup
 
@@ -110,10 +107,10 @@ Export the catalog source once for your shell session:
 
 ```bash
 # bash / zsh
-export FUNC_CLI_WORKLOADS_SOURCE="<TODO-feed-url>"
+export FUNC_CLI_WORKLOADS_SOURCE="https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json"
 
 # PowerShell
-$env:FUNC_CLI_WORKLOADS_SOURCE = "<TODO-feed-url>"
+$env:FUNC_CLI_WORKLOADS_SOURCE = "https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json"
 
 # Sanity check that the feed is reachable:
 func workload search

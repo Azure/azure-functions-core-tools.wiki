@@ -129,10 +129,10 @@ The `func quickstart` command depends on a manifest, until we have that updated 
 
 ```bash
 # bash / zsh
-export FUNC_QUICKSTART_MANIFEST_URL="https://raw.githubusercontent.comAzure/azure-functions-templates/blob/dev/Functions.Templates/Template-Manifest/manifest.json"
+export FUNC_QUICKSTART_MANIFEST_URL="https://raw.githubusercontent.com/Azure/azure-functions-templates/blob/dev/Functions.Templates/Template-Manifest/manifest.json"
 
 # PowerShell
-$env:FUNC_QUICKSTART_MANIFEST_URL = "https://raw.githubusercontent.comAzure/azure-functions-templates/blob/dev/Functions.Templates/Template-Manifest/manifest.json"
+$env:FUNC_QUICKSTART_MANIFEST_URL = "https://raw.githubusercontent.com/Azure/azure-functions-templates/blob/dev/Functions.Templates/Template-Manifest/manifest.json"
 ```
 
 ---
@@ -316,7 +316,7 @@ Things to push on:
 - `func run MyApp` and `cd MyApp && func run` boot the same project.
 
 ### Quickstart
-Set environment variable - `$env:FUNC_QUICKSTART_MANIFEST_URL = "https://raw.githubusercontent.comAzure/azure-functions-templates/blob/dev/Functions.Templates/Template-Manifest/manifest.json"` until we update the CDN.
+Set environment variable - `$env:FUNC_QUICKSTART_MANIFEST_URL = "https://raw.githubusercontent.com/Azure/azure-functions-templates/blob/dev/Functions.Templates/Template-Manifest/manifest.json"` until we update the CDN.
 
 `func quickstart` fetches a CDN-hosted manifest of complete function-app
 templates and scaffolds the selected one into a target directory.

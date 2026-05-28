@@ -123,6 +123,18 @@ func workload search
 > default. To override the feed for a single command, pass
 > `--source <other-feed-or-folder>`.
 
+## Quickstart Manifest Setup
+
+The `func quickstart` command depends on a manifest, until we have that updated to CDN, please set the enironment variable below.
+
+```bash
+# bash / zsh
+export FUNC_QUICKSTART_MANIFEST_URL="https://raw.githubusercontent.comAzure/azure-functions-templates/blob/dev/Functions.Templates/Template-Manifest/manifest.json"
+
+# PowerShell
+$env:FUNC_QUICKSTART_MANIFEST_URL = "https://raw.githubusercontent.comAzure/azure-functions-templates/blob/dev/Functions.Templates/Template-Manifest/manifest.json"
+```
+
 ---
 
 ## 3. v5 vs v4 on the same machine

@@ -193,7 +193,6 @@ The full lifecycle of installable language workloads and tooling.
 func workload search --prerelease
 func workload search dotnet --prerelease
 func workload list                      # what's installed
-func workload list --verbose            # include version + install path
 func workload install <id> --prerelease
 func workload install ./path/to/local.nupkg
 func workload install <id> --version <semver> --prerelease
@@ -311,7 +310,7 @@ mkdir node-app python-app dotnet-app go-app
 func workload install node --prerelease
 
 cd ~/func-bug-bash/node-app
-func init --stack node --language javascript
+func init --stack node --language javascript # try variations such as typescript, ts, js
 func new --template "HTTP trigger" --name hello
 func run
 

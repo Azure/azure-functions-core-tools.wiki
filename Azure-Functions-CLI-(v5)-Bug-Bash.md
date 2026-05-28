@@ -587,3 +587,43 @@ If you edited your shell profile via the installer, also remove the
 ---
 
 Thanks for bug-bashing! 🐛🔨
+
+# Troubleshooting
+
+
+## Error: Package 'foo' is not a func CLI workload (missing package type 'FuncCliWorkload' in its .nuspec)
+
+The workload source isn't set, so the CLI is resolving from nuget.org instead of the bug bash feed. Set it for your shell:
+
+```Bash
+# bash / zsh
+export FUNC_CLI_WORKLOADS_SOURCE="https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json"
+PowerShell
+# PowerShell
+$env:FUNC_CLI_WORKLOADS_SOURCE = "https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json"
+Re-run the command. To make this stick across sessions, add the line to your shell profile (~/.zshrc, ~/.bashrc, or $PROFILE).
+```
+
+## No quickstart templates found for the 'foo' stack
+
+The quickstart manifest CDN isn't updated yet, point the CLI at the dev manifest:
+
+```Bash
+# bash / zsh
+export FUNC_CLI_QUICKSTART_MANIFEST_URL="https://raw.githubusercontent.com/Azure/azure-functions-templates/dev/Functions.Templates/Template-Manifest/manifest.json"
+
+# PowerShell
+$env:FUNC_CLI_QUICKSTART_MANIFEST_URL = "https://raw.githubusercontent.com/Azure/azure-functions-templates/dev/Functions.Templates/Template-Manifest/manifest.json"
+```
+
+Clear the cached manifest so the new URL is picked up:
+
+```Bash
+# macOS / Linux
+rm -rf ~/.azure-functions/quickstart
+
+# Windows (PowerShell)
+Remove-Item -Recurse -Force "$env:USERPROFILE\.azure-functions\quickstart"
+```
+
+Then re-run func quickstart.

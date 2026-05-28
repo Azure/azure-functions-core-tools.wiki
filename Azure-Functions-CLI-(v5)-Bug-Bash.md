@@ -120,23 +120,69 @@ func workload search
 
 ## 3. v5 vs v4 on the same machine
 
-The v5 CLI installs to `~/.azure-functions/func`. v4 ships via npm and lives
-wherever npm puts global binaries. Both are named `func`, so **whichever is
-earlier on `PATH` wins**.
+The v5 CLI installs to `~/.azure-functions/func` (macOS/Linux) or
+`%USERPROFILE%\.azure-functions\func.exe` (Windows). v4 ships via npm and
+lives wherever npm puts global binaries. Both are named `func`, so
+**whichever is earlier on `PATH` wins**.
 
-For the bug bash, the cleanest setup is:
+For the bug bash, the cleanest setup is to make v5 the default `func` and
+alias v4 to `func4` so the E2E flows below work as written.
+
+### Find where v4 lives
 
 ```bash
-# Make v5 the default `func`...
-func --version            # should print 5.x
+# macOS / Linux
+which -a func                           # confirm both are on PATH
+npm prefix -g                           # npm global prefix; v4 is at <prefix>/bin/func
 
-# ...and call v4 explicitly when packing:
-which -a func             # confirm both are on PATH
-$(npm bin -g)/func --version   # should print 4.x
+# Windows (PowerShell)
+Get-Command func -All                   # confirm both are on PATH
+npm prefix -g                           # v4 is at <prefix>\func.cmd
 ```
 
-For the E2E flows below, I'll call v5 as `func` and v4 as `func4` (you can
-alias it in your shell: `alias func4="$(npm bin -g)/func"`).
+### Verify versions
+
+```bash
+func --version                          # should print 5.x
+
+# macOS / Linux
+"$(npm prefix -g)/bin/func" --version   # should print 4.x
+
+# Windows (PowerShell)
+& "$(npm prefix -g)\func.cmd" --version # should print 4.x
+```
+
+### Alias v4 as `func4`
+
+**macOS / Linux (bash / zsh)** — add to `~/.zshrc` or `~/.bashrc`:
+
+```bash
+alias func4="$(npm prefix -g)/bin/func"
+```
+
+Then reload your shell: `source ~/.zshrc` (or `~/.bashrc`).
+
+**Windows (PowerShell)** — add to your PowerShell profile
+(`$PROFILE`, run `notepad $PROFILE` to edit, create it if it doesn't exist):
+
+```powershell
+function func4 { & "$(npm prefix -g)\func.cmd" @args }
+```
+
+Then reload your profile: `. $PROFILE`.
+
+> **Why a function instead of an alias on Windows?** PowerShell aliases
+> can't include arguments or pass them through, and they don't expand
+> command paths. A simple wrapper function handles both.
+
+### Sanity check
+
+```bash
+func --version                          # 5.x
+func4 --version                         # 4.x
+```
+
+All E2E flows below assume `func` = v5 and `func4` = v4.
 
 ---
 
@@ -223,6 +269,32 @@ func init --help
 func new --help
 func run --help                         # also aliased as `func start`
 ```
+
+**Path argument variations** — each of these commands accepts an optional
+positional `[path]`. Test both forms:
+
+```bash
+# With an explicit path (created if it doesn't exist)
+func init MyApp
+func new MyApp --template "HTTP trigger" --name hello
+func run MyApp
+
+# Without a path (uses the current working directory)
+mkdir MyApp && cd MyApp
+func init
+func new --template "HTTP trigger" --name hello
+func run
+```
+
+Things to push on:
+
+- `func init MyApp` and `func init` in `./MyApp` should produce identical layouts.
+- Relative (`./MyApp`), absolute (`/tmp/MyApp` or `C:\temp\MyApp`), and
+  bare (`MyApp`) paths all work.
+- Path with spaces (`"My App"`) is handled correctly.
+- Passing a path to `func new` / `func run` that wasn't initialized
+  produces a clear error, not a stack trace.
+- `func run MyApp` and `cd MyApp && func run` boot the same project.
 
 ### Quickstart
 Set environment variable - `$env:FUNC_QUICKSTART_MANIFEST_URL = "https://raw.githubusercontent.comAzure/azure-functions-templates/blob/dev/Functions.Templates/Template-Manifest/manifest.json"` until we update the CDN.

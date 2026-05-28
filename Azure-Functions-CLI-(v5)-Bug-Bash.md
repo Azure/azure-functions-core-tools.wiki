@@ -296,6 +296,7 @@ The pattern for each stack is identical:
 3. `func new` to add an HTTP trigger.
 4. `func run` to boot it locally and curl the trigger.
 5. `func4 pack` (v4) to produce a deployable zip.
+6. `func4 azure functionapp publish` (v4) to deploy to Azure and curl the live trigger.
 
 Open a fresh directory per stack so they don't tangle:
 
@@ -303,6 +304,33 @@ Open a fresh directory per stack so they don't tangle:
 cd ~/func-bug-bash
 mkdir node-app python-app dotnet-app go-app
 ```
+
+### Publish prerequisites (one-time)
+
+The publish step deploys to a real Function App. Before you start, create one
+per stack you plan to test, following the official quickstarts:
+
+| Stack | Quickstart |
+|---|---|
+| Node | <https://learn.microsoft.com/azure/azure-functions/create-first-function-cli-node> |
+| Python | <https://learn.microsoft.com/azure/azure-functions/create-first-function-cli-python> |
+| .NET (isolated) | <https://learn.microsoft.com/azure/azure-functions/create-first-function-cli-csharp> |
+| Go (custom handler) | <https://learn.microsoft.com/azure/azure-functions/create-first-function-vs-code-other?tabs=go> |
+
+You only need the **"Create supporting Azure resources for your function"**
+section from each quickstart, skip the local `func init` / `func new` /
+`func start` parts since you're doing those with v5.
+
+Reference for the publish command itself:
+<https://learn.microsoft.com/azure/azure-functions/functions-run-local#publish>
+
+Things to watch for when publishing:
+
+- `func4 azure functionapp publish` picks the right runtime based on what
+  `func init` scaffolded.
+- The published trigger URL responds (may take 30-60s after first deploy as
+  the app warms up).
+- Logs are visible via `func4 azure functionapp logstream <APP_NAME>`.
 
 ### 7.1 Node
 
@@ -320,6 +348,10 @@ curl http://localhost:7071/api/hello
 # Stop the host with Ctrl+C, then pack with v4:
 func4 pack
 ls *.zip
+
+# Publish to Azure (use the app name you created above):
+func4 azure functionapp publish <APP_NAME>
+curl https://<APP_NAME>.azurewebsites.net/api/hello
 ```
 
 Repeat with `--language typescript` in a sibling directory.
@@ -340,6 +372,9 @@ curl http://localhost:7071/api/hello
 # Ctrl+C, then:
 func4 pack --python
 ls *.zip
+
+func4 azure functionapp publish <APP_NAME>
+curl https://<APP_NAME>.azurewebsites.net/api/hello
 ```
 
 ### 7.3 .NET
@@ -357,6 +392,9 @@ curl http://localhost:7071/api/Hello
 # Ctrl+C, then:
 func4 pack
 ls *.zip
+
+func4 azure functionapp publish <APP_NAME>
+curl https://<APP_NAME>.azurewebsites.net/api/Hello
 ```
 
 Also try `--language F#` in a sibling directory.
@@ -376,6 +414,9 @@ curl http://localhost:7071/api/hello
 # Ctrl+C, then:
 func4 pack
 ls *.zip
+
+func4 azure functionapp publish <APP_NAME>
+curl https://<APP_NAME>.azurewebsites.net/api/hello
 ```
 
 ### What to look for in each flow
@@ -392,9 +433,9 @@ ls *.zip
   port is taken.
 - `func4 pack` succeeds against the v5-initialized project (no schema
   mismatch, no missing files).
-- The packed zip deploys (optional but valuable). If you have an Azure
-  subscription, `az functionapp deployment source config-zip ...` should
-  work.
+- `func4 azure functionapp publish` deploys cleanly and the live trigger
+  responds. This is the highest-signal check: pack + publish together
+  exercise the full v5-init → v4-deploy compatibility surface.
 
 ---
 
@@ -441,6 +482,10 @@ rm -rf ~/.azure-functions
 
 # Clean up the bug-bash sandbox
 rm -rf ~/func-bug-bash
+
+# Tear down the Azure resources you created for publish testing
+# (use whatever resource group name you chose in the quickstart)
+az group delete -n <YOUR_RG> --yes --no-wait
 ```
 
 If you edited your shell profile via the installer, also remove the

@@ -1,3 +1,10 @@
+Quick Reference:
+
+- CLI docs: https://aka.ms/func-cli
+- File an issue:
+
+---
+
 Welcome! This document walks you through installing the new `func` CLI (v5),
 poking at every command surface, and running an end-to-end "init → new → run →
 pack" flow for each supported stack (Go, Node, Python, .NET).

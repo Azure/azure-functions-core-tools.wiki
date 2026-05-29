@@ -5,14 +5,18 @@ Quick Reference:
 
 ## 🚨 YOU NEED TO SET THE FOLLOWING ENVIRONMENT VARIABLES FOR THE BUG BASH 🚨
 
+The install script should do this for you with the `-BugBash | BUGBASH=true` flag being passed, but this is just FYI
+
 ```bash
 # bash / zsh
 export FUNC_CLI_WORKLOADS_SOURCE="https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json"
 export FUNC_CLI_QUICKSTART_MANIFEST_URL="https://raw.githubusercontent.com/Azure/azure-functions-templates/dev/Functions.Templates/Template-Manifest/manifest.json"
+export FUNC_CLI_WORKLOADS_PRERELEASE="true"
 
 # PowerShell
 $env:FUNC_CLI_WORKLOADS_SOURCE = "https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json"
 $env:FUNC_CLI_QUICKSTART_MANIFEST_URL = "https://raw.githubusercontent.com/Azure/azure-functions-templates/dev/Functions.Templates/Template-Manifest/manifest.json"
+$env:FUNC_CLI_WORKLOADS_PRERELEASE = "true"
 ```
 
 ---
@@ -608,9 +612,11 @@ The workload source isn't set, so the CLI is resolving from nuget.org instead of
 ```Bash
 # bash / zsh
 export FUNC_CLI_WORKLOADS_SOURCE="https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json"
-PowerShell
+
+
 # PowerShell
 $env:FUNC_CLI_WORKLOADS_SOURCE = "https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json"
+$env:FUNC_CLI_WORKLOADS_PRERELEASE = "true"
 Re-run the command. To make this stick across sessions, add the line to your shell profile (~/.zshrc, ~/.bashrc, or $PROFILE).
 ```
 

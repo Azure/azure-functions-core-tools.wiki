@@ -604,7 +604,6 @@ Thanks for bug-bashing! 🐛🔨
 
 # Troubleshooting
 
-
 ## Error: Package 'foo' is not a func CLI workload (missing package type 'FuncCliWorkload' in its .nuspec)
 
 The workload source isn't set, so the CLI is resolving from nuget.org instead of the bug bash feed. Set it for your shell:
@@ -612,13 +611,14 @@ The workload source isn't set, so the CLI is resolving from nuget.org instead of
 ```Bash
 # bash / zsh
 export FUNC_CLI_WORKLOADS_SOURCE="https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json"
-
+export FUNC_CLI_WORKLOADS_PRERELEASE = "true"
 
 # PowerShell
 $env:FUNC_CLI_WORKLOADS_SOURCE = "https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json"
 $env:FUNC_CLI_WORKLOADS_PRERELEASE = "true"
-Re-run the command. To make this stick across sessions, add the line to your shell profile (~/.zshrc, ~/.bashrc, or $PROFILE).
 ```
+
+Re-run the command. To make this stick across sessions, add the line to your shell profile (~/.zshrc, ~/.bashrc, or $PROFILE).
 
 ## No quickstart templates found for the 'foo' stack
 

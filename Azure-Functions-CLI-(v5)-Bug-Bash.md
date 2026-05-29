@@ -60,14 +60,14 @@ GitHub, drops it in `~/.azure-functions`, and adds that to `PATH`.
 ### PowerShell (Windows, macOS, Linux)
 
 ```powershell
-& ([scriptblock]::Create((irm https://aka.ms/func-cli/install.ps1))) -Source jviau/azure-functions-core-tools -Prerelease
+& ([scriptblock]::Create((irm https://aka.ms/func-cli/install.ps1))) -Source jviau/azure-functions-core-tools -Prerelease -BugBash
 ```
 
 ### Bash (macOS, Linux)
 
 ```bash
-curl -sSL https://aka.ms/func-cli/install.sh | PRERELEASE=true SOURCE=jviau/azure-functions-core-tools bash
-source ~/.bashrc   # or ~/.zshrc, depending on your shell
+curl -sSL https://aka.ms/func-cli/install.sh | PRERELEASE=true SOURCE=jviau/azure-functions-core-tools BUGBASH=true bash
+source ~/.bashrc # or ~/.zshrc, depending on your shell
 ```
 
 ### Useful install options

@@ -3,7 +3,7 @@ Quick Reference:
 - CLI docs: https://aka.ms/func-cli
 - File an issue: https://aka.ms/func-cli/file-an-issue
 
-## 🚨 YOU NEED TO SET THE FOLLOWING ENVIRONMENT VARIABLES FOR THE BUG BASH 🚨
+### 🚨 YOU NEED TO SET THE FOLLOWING ENVIRONMENT VARIABLES FOR THE BUG BASH 🚨
 
 The install script should do this for you with the `-BugBash | BUGBASH=true` flag being passed, but this is just FYI
 

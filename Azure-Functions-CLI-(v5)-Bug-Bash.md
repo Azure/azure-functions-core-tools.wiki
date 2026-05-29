@@ -211,16 +211,20 @@ Things to push on:
 ### Quickstart
 
 ```bash
+mkdir quickstart
 func quickstart --help
 func quickstart list                       # browse available templates
-func quickstart list --language python
+func quickstart list --stack python
 func quickstart info <template-id>         # details for one template
-func quickstart                            # interactive, prompts for choices
+func quickstart [path]                           # interactive, prompts for choices
 func quickstart --template <template-id> ./my-app   # skip all prompts
-func quickstart --language python --resource http
+func quickstart --stack python --resource http
 func quickstart --iac bicep
 func quickstart --search mcp
 func quickstart --fetch git                # force git instead of http (default is git too)
+func run <path to host.json>
+cd [path]
+azd up
 ```
 
 Things to push on:
@@ -229,7 +233,7 @@ Things to push on:
   first" hint.
 - `--template` with an unknown id errors clearly.
 - Scaffolding into a non-empty directory: expected behaviour vs `--force`.
-- Filters combine sanely (`--language`, `--resource`, `--iac`, `--search`).
+- Filters combine sanely (`--stack`, `--resource`, `--iac`, `--search`).
 - After scaffolding, the project should be runnable end-to-end (see §7).
 
 ---

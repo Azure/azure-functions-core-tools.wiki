@@ -58,7 +58,8 @@ mkdir -p ~/func-bug-bash && cd ~/func-bug-bash
 ## 2. Install the v5 CLI
 
 The installer auto-detects OS / arch, downloads the latest **5.x** release from
-GitHub, drops it in `~/.azure-functions`, and adds that to `PATH`.
+GitHub, drops it in `~/.azure-functions`, and adds that to `PATH`. It will also set the
+required environment variables for you.
 
 ### PowerShell (Windows, macOS, Linux)
 

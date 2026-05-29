@@ -40,7 +40,6 @@ Install whichever of these you need for the flows you plan to test:
 
 | Tool | Why | Notes |
 |---|---|---|
-| **v4 Core Tools** | `func pack` (v5 doesn't ship pack yet) | `npm i -g azure-functions-core-tools@4 --unsafe-perm true`. Keep it on `PATH` as `func` won't work, see [§7](#7-end-to-end-flows-per-stack). |
 | **.NET 10 SDK** | dotnet stack | See `global.json` for the exact pinned version. |
 | **Node.js 20+** | node stack | LTS is fine. |
 | **Python 3.11+** | python stack | A venv-capable install. |
@@ -82,124 +81,23 @@ func --verbose            # prints version + runtime + install details
 func help                 # full command tree
 ```
 
-## 2.5 Workload feed configuration
+### REQUIRED VARIABLES
 
-Bug-bash workload builds are **not** on NuGet.org. They live on our internal
-Azure DevOps feed. Rather than pass `--source` on every command, set the
-catalog feed once via env var.
-
-**Feed URL (v3 index):**
-
-```text
-https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json
-```
-
-**Authentication:** Feed is public. No auth should be needed.
-
-### Quick setup
-
-Export the catalog source once for your shell session:
+The install script should do this for you with the `-BugBash | BUGBASH=true` flag being passed, but this is just FYI
 
 ```bash
 # bash / zsh
 export FUNC_CLI_WORKLOADS_SOURCE="https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json"
+export FUNC_CLI_QUICKSTART_MANIFEST_URL="https://raw.githubusercontent.com/Azure/azure-functions-templates/dev/Functions.Templates/Template-Manifest/manifest.json"
+export FUNC_CLI_WORKLOADS_PRERELEASE="true"
 
 # PowerShell
 $env:FUNC_CLI_WORKLOADS_SOURCE = "https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json"
-
-# Sanity check that the feed is reachable:
-func workload search
-```
-
-> The CLI binds `FUNC_CLI_WORKLOADS_SOURCE` as the default catalog
-> source, so every `workload install` / `update` / `search` / `setup` command
-> below picks it up automatically. Prerelease versions are included by
-> default. To override the feed for a single command, pass
-> `--source <other-feed-or-folder>`.
-
-## Quickstart Manifest Setup
-
-The `func quickstart` command depends on a manifest, until we have that updated to CDN, please set the enironment variable below.
-
-```bash
-# bash / zsh
-export FUNC_CLI_QUICKSTART_MANIFEST_URL="https://raw.githubusercontent.com/Azure/azure-functions-templates/dev/Functions.Templates/Template-Manifest/manifest.json"
-
-# PowerShell
 $env:FUNC_CLI_QUICKSTART_MANIFEST_URL = "https://raw.githubusercontent.com/Azure/azure-functions-templates/dev/Functions.Templates/Template-Manifest/manifest.json"
+$env:FUNC_CLI_WORKLOADS_PRERELEASE = "true"
 ```
 
----
-
-## 3. v5 vs v4 on the same machine
-
-The v5 CLI installs to `~/.azure-functions/func` (macOS/Linux) or
-`%USERPROFILE%\.azure-functions\func.exe` (Windows). v4 ships via npm and
-lives wherever npm puts global binaries. Both are named `func`, so
-**whichever is earlier on `PATH` wins**.
-
-For the bug bash, the cleanest setup is to make v5 the default `func` and
-alias v4 to `func4` so the E2E flows below work as written.
-
-### Find where v4 lives
-
-```bash
-# macOS / Linux
-which -a func                           # confirm both are on PATH
-npm prefix -g                           # npm global prefix; v4 is at <prefix>/bin/func
-
-# Windows (PowerShell)
-Get-Command func -All                   # confirm both are on PATH
-npm prefix -g                           # v4 is at <prefix>\func.cmd
-```
-
-### Verify versions
-
-```bash
-func --version                          # should print 5.x
-
-# macOS / Linux
-"$(npm prefix -g)/bin/func" --version   # should print 4.x
-
-# Windows (PowerShell)
-& "$(npm prefix -g)\func.cmd" --version # should print 4.x
-```
-
-### Alias v4 as `func4`
-
-**macOS / Linux (bash / zsh)** — add to `~/.zshrc` or `~/.bashrc`:
-
-```bash
-alias func4="$(npm prefix -g)/bin/func"
-```
-
-Then reload your shell: `source ~/.zshrc` (or `~/.bashrc`).
-
-**Windows (PowerShell)** — add to your PowerShell profile
-(`$PROFILE`, run `notepad $PROFILE` to edit, create it if it doesn't exist):
-
-```powershell
-function func4 { & "$(npm prefix -g)\func.cmd" @args }
-```
-
-Then reload your profile: `. $PROFILE`.
-
-> **Why a function instead of an alias on Windows?** PowerShell aliases
-> can't include arguments or pass them through, and they don't expand
-> command paths. A simple wrapper function handles both.
-
-### Sanity check
-
-```bash
-func --version                          # 5.x
-func4 --version                         # 4.x
-```
-
-All E2E flows below assume `func` = v5 and `func4` = v4.
-
----
-
-## 4. Commands to exercise
+## 3. Commands to exercise
 
 For every command, run it with no args, with `--help`, with a bad value, and
 with `Ctrl+C` mid-flight. We care about:
@@ -310,10 +208,6 @@ Things to push on:
 - `func run MyApp` and `cd MyApp && func run` boot the same project.
 
 ### Quickstart
-Set environment variable - `$env:FUNC_CLI_QUICKSTART_MANIFEST_URL = "https://raw.githubusercontent.com/Azure/azure-functions-templates/dev/Functions.Templates/Template-Manifest/manifest.json"` until we update the CDN.
-
-`func quickstart` fetches a CDN-hosted manifest of complete function-app
-templates and scaffolds the selected one into a target directory.
 
 ```bash
 func quickstart --help
@@ -339,7 +233,7 @@ Things to push on:
 
 ---
 
-## 5. Cross-cutting things to test
+## 4. Cross-cutting things to test
 
 These apply to every command:
 
@@ -354,7 +248,7 @@ These apply to every command:
 
 ---
 
-## 6. Output modes for `func run`
+## 5. Output modes for `func run`
 
 `func run --output <mode>` supports three modes. Test all three:
 
@@ -372,7 +266,7 @@ func run --output json | jq -c .   # every line parses as JSON
 
 ---
 
-## 7. End-to-end flows per stack
+## 6. End-to-end flows per stack
 
 The pattern for each stack is identical:
 
@@ -380,8 +274,6 @@ The pattern for each stack is identical:
 2. `func init` a new project.
 3. `func new` to add an HTTP trigger.
 4. `func run` to boot it locally and curl the trigger.
-5. `func4 pack` (v4) to produce a deployable zip.
-6. `func4 azure functionapp publish` (v4) to deploy to Azure and curl the live trigger.
 
 Open a fresh directory per stack so they don't tangle:
 
@@ -390,34 +282,7 @@ cd ~/func-bug-bash
 mkdir node-app python-app dotnet-app go-app
 ```
 
-### Publish prerequisites (one-time)
-
-The publish step deploys to a real Function App. Before you start, create one
-per stack you plan to test, following the official quickstarts:
-
-| Stack | Quickstart |
-|---|---|
-| Node | <https://learn.microsoft.com/azure/azure-functions/create-first-function-cli-node> |
-| Python | <https://learn.microsoft.com/azure/azure-functions/create-first-function-cli-python> |
-| .NET (isolated) | <https://learn.microsoft.com/azure/azure-functions/create-first-function-cli-csharp> |
-| Go (custom handler) | <https://learn.microsoft.com/azure/azure-functions/create-first-function-vs-code-other?tabs=go> |
-
-You only need the **"Create supporting Azure resources for your function"**
-section from each quickstart, skip the local `func init` / `func new` /
-`func start` parts since you're doing those with v5.
-
-Reference for the publish command itself:
-<https://learn.microsoft.com/azure/azure-functions/functions-run-local#publish>
-
-Things to watch for when publishing:
-
-- `func4 azure functionapp publish` picks the right runtime based on what
-  `func init` scaffolded.
-- The published trigger URL responds (may take 30-60s after first deploy as
-  the app warms up).
-- Logs are visible via `func4 azure functionapp logstream <APP_NAME>`.
-
-### 7.1 Node
+### 6.1 Node
 
 ```bash
 func workload install node
@@ -429,19 +294,11 @@ func run
 
 # In another shell:
 curl http://localhost:7071/api/hello
-
-# Stop the host with Ctrl+C, then pack with v4:
-func4 pack
-ls *.zip
-
-# Publish to Azure (use the app name you created above):
-func4 azure functionapp publish <APP_NAME>
-curl https://<APP_NAME>.azurewebsites.net/api/hello
 ```
 
 Repeat with `--language typescript` in a sibling directory.
 
-### 7.2 Python
+### 6.2 Python
 
 ```bash
 func workload install python
@@ -453,16 +310,9 @@ func new --template "HTTP trigger" --name hello
 func run
 
 curl http://localhost:7071/api/hello
-
-# Ctrl+C, then:
-func4 pack --python
-ls *.zip
-
-func4 azure functionapp publish <APP_NAME>
-curl https://<APP_NAME>.azurewebsites.net/api/hello
 ```
 
-### 7.3 .NET
+### 6.3 .NET
 
 ```bash
 func workload install dotnet
@@ -473,18 +323,11 @@ func new --template "HTTP trigger" --name Hello
 func run
 
 curl http://localhost:7071/api/Hello
-
-# Ctrl+C, then:
-func4 pack
-ls *.zip
-
-func4 azure functionapp publish <APP_NAME>
-curl https://<APP_NAME>.azurewebsites.net/api/Hello
 ```
 
 Also try `--language F#` in a sibling directory.
 
-### 7.4 Go
+### 6.4 Go
 
 ```bash
 func workload install go
@@ -495,13 +338,6 @@ func new --template "HTTP trigger" --name hello
 func run
 
 curl http://localhost:7071/api/hello
-
-# Ctrl+C, then:
-func4 pack
-ls *.zip
-
-func4 azure functionapp publish <APP_NAME>
-curl https://<APP_NAME>.azurewebsites.net/api/hello
 ```
 
 ### What to look for in each flow
@@ -516,15 +352,10 @@ curl https://<APP_NAME>.azurewebsites.net/api/hello
   and `Ctrl+C` shuts it down cleanly.
 - `func run --port 0` picks a free port; `--port 7071` errors clearly if the
   port is taken.
-- `func4 pack` succeeds against the v5-initialized project (no schema
-  mismatch, no missing files).
-- `func4 azure functionapp publish` deploys cleanly and the live trigger
-  responds. This is the highest-signal check: pack + publish together
-  exercise the full v5-init → v4-deploy compatibility surface.
 
 ---
 
-## 8. Reporting bugs, issues, and suggestions
+## 7. Reporting bugs, issues, and suggestions
 
 **Please file everything as a GitHub issue.** Bugs, papercuts, confusing
 output, missing features, doc gaps, naming nits, all of it. We'll triage
@@ -549,7 +380,7 @@ close; missing reports are not.
 
 ---
 
-## 9. Cleanup
+## 8. Cleanup
 
 When you're done:
 
@@ -567,11 +398,6 @@ rm -rf ~/.azure-functions
 
 # Clean up the bug-bash sandbox
 rm -rf ~/func-bug-bash
-
-# Tear down the Azure resources you created for publish testing
-# (use whatever resource group name you chose in the quickstart)
-az group delete -n <YOUR_RG> --yes --no-wait
-```
 
 If you edited your shell profile via the installer, also remove the
 `export PATH="$HOME/.azure-functions:$PATH"` line it appended to

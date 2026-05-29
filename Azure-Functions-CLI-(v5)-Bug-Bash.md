@@ -74,16 +74,6 @@ curl -sSL https://aka.ms/func-cli/install.sh | PRERELEASE=true SOURCE=jviau/azur
 source ~/.bashrc # or ~/.zshrc, depending on your shell
 ```
 
-### Useful install options
-
-These m
-
-| Option | PowerShell | Bash |
-|--------|-----------|------|
-| Include pre-releases | `& ([scriptblock]::Create((irm https://aka.ms/func-cli/install.ps1))) -Prerelease` | `curl -sSL https://aka.ms/func-cli/install.sh \| PRERELEASE=true bash` |
-| Specific version | `& ([scriptblock]::Create((irm https://aka.ms/func-cli/install.ps1))) -Version 5.0.0` | `curl -sSL https://aka.ms/func-cli/install.sh \| VERSION=5.0.0 bash` |
-| Custom install directory | `& ([scriptblock]::Create((irm https://aka.ms/func-cli/install.ps1))) -InstallDir ~/my-tools` | `curl -sSL https://aka.ms/func-cli/install.sh \| INSTALL_DIR=~/my-tools bash` |
-
 ### Verify
 
 ```bash
@@ -91,17 +81,6 @@ func --version            # prints just the version
 func --verbose            # prints version + runtime + install details
 func help                 # full command tree
 ```
-
-Things to file bugs on:
-
-- Installer fails to detect your OS / arch.
-- `PATH` is not updated after sourcing your profile (bash) or opening a new
-  PowerShell window.
-- `func --version` reports something other than what you asked for.
-- On macOS, you hit a Gatekeeper / quarantine prompt (the installer is
-  supposed to strip the quarantine xattr).
-
----
 
 ## 2.5 Workload feed configuration
 

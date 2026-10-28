@@ -24,10 +24,10 @@ $env:FUNC_CLI_WORKLOADS_PRERELEASE = "true"
 Welcome! This page is the source of truth for current bug-bash prerequisites,
 setup, CLI installation, reporting, cleanup, and troubleshooting.
 
-Use the [V5 validation scenario catalog](#validation-scenario-catalog) for
-reusable test procedures and pass criteria. Scenario issues describe what to
-validate; they are not execution results. Report actual build/environment
-details and outcomes in issue comments, following the reporting guidance below.
+> **Validation procedures:** The [V5 validation scenario catalog](#validation-scenario-catalog)
+> contains reusable test procedures and pass criteria. Scenario issues describe
+> what to validate; they are not execution results. Report actual build/environment
+> details and outcomes in issue comments, following the reporting guidance below.
 ---
 
 ## 1. Prerequisites

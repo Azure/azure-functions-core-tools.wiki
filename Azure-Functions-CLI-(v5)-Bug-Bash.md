@@ -21,13 +21,12 @@ $env:FUNC_CLI_WORKLOADS_PRERELEASE = "true"
 
 ---
 
-Welcome! This page is the source of truth for current bug-bash prerequisites,
-setup, CLI installation, reporting, cleanup, and troubleshooting.
+Welcome! This page describes bug-bash prerequisites, setup, CLI installation,
+reporting, cleanup, and troubleshooting.
 
-> **Validation procedures:** The [V5 validation scenario catalog](#validation-scenario-catalog)
-> contains reusable test procedures and pass criteria. Scenario issues describe
-> what to validate; they are not execution results. Report actual build/environment
-> details and outcomes in issue comments, following the reporting guidance below.
+> **Validation scenarios:** The catalog offers suggestions, not exhaustive
+> validation. Explore additional commands, workflows, stacks, and edge cases,
+> and report findings using the guidance below.
 ---
 
 ## 1. Prerequisites
@@ -96,38 +95,7 @@ $env:FUNC_CLI_WORKLOADS_PRERELEASE = "true"
 
 ## Validation scenario catalog
 
-The catalog below contains the maintained V5 validation procedures and
-observable pass criteria. Record actual runs and outcomes in comments on the
-relevant scenario issue; use the reporting guidance below for bug reports.
-
-### CLI behavior and cross-cutting checks
-
-- [Top-level help and version discovery](https://github.com/Azure/azure-functions-core-tools/issues/5782)
-- [Terminal output, non-interactive prompts, help, and actionable errors](https://github.com/Azure/azure-functions-core-tools/issues/5783)
-- [Cancellation and interrupted-operation recovery](https://github.com/Azure/azure-functions-core-tools/issues/5784)
-- [Telemetry opt-out](https://github.com/Azure/azure-functions-core-tools/issues/5785)
-
-### Setup, profiles, and workloads
-
-- [Setup detection and feature selection](https://github.com/Azure/azure-functions-core-tools/issues/5786)
-- [Profile listing, inspection, and selection](https://github.com/Azure/azure-functions-core-tools/issues/5790)
-- [Workload discovery, installation, and resolution failures](https://github.com/Azure/azure-functions-core-tools/issues/5787)
-- [Workload update, uninstall, and pruning](https://github.com/Azure/azure-functions-core-tools/issues/5788)
-
-### Project paths and template initialization
-
-- [Project command paths and working-directory equivalence](https://github.com/Azure/azure-functions-core-tools/issues/5789)
-- [Init template discovery, metadata, filters, and unavailable choices](https://github.com/Azure/azure-functions-core-tools/issues/5793)
-- [Init template scaffolding and runnable solutions](https://github.com/Azure/azure-functions-core-tools/issues/5791)
-
-### Run behavior and stack end-to-end journeys
-
-- [Run output modes, HTTP service, ports, and shutdown](https://github.com/Azure/azure-functions-core-tools/issues/5792)
-- [Node JavaScript and TypeScript](https://github.com/Azure/azure-functions-core-tools/issues/5795)
-- [Python and virtual environment](https://github.com/Azure/azure-functions-core-tools/issues/5796)
-- [.NET C# and F#](https://github.com/Azure/azure-functions-core-tools/issues/5797)
-- [Go](https://github.com/Azure/azure-functions-core-tools/issues/5798)
-- [V5-generated projects and the v4 packaging compatibility bridge](https://github.com/Azure/azure-functions-core-tools/issues/5794)
+Browse the [validation-scenario issue catalog](https://github.com/Azure/azure-functions-core-tools/issues?q=is%3Aissue%20label%3Avalidation-scenario).
 
 ---
 

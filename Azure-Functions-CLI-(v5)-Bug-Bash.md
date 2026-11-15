@@ -67,7 +67,7 @@ Invoke-WebRequest 'https://raw.githubusercontent.com/Azure/azure-functions-core-
 pwsh -NoProfile -File $InstallerScript -Version 5.0.0-preview.5 -InstallPath $InstallPath -SkipPath
 if ($LASTEXITCODE -ne 0) { throw 'Preview 5 installation failed.' }
 $InstalledVersion = (& (Join-Path $InstallPath 'func.exe') --version | Out-String).Trim()
-if ($LASTEXITCODE -ne 0 -or $InstalledVersion -cne '5.0.0-preview.5') { throw "Unexpected CLI version: $InstalledVersion" }
+if ($LASTEXITCODE -ne 0 -or $InstalledVersion.Split('+')[0] -cne '5.0.0-preview.5') { throw "Unexpected CLI version: $InstalledVersion" }
 Set-Alias func5 (Join-Path $InstallPath 'func.exe')
 func5 --verbose
 Set-Location $BugBash
@@ -84,13 +84,13 @@ mkdir -- "$BUGBASH_ROOT" || { echo 'Choose a new, unused test directory.' >&2; e
 curl -fsSL 'https://raw.githubusercontent.com/Azure/azure-functions-core-tools/v5.0.0-preview.5/install.sh' -o "$BUGBASH_ROOT/install.sh" || exit 1
 bash "$BUGBASH_ROOT/install.sh" --version 5.0.0-preview.5 --install-path "$INSTALL_DIR" --skip-path || exit 1
 INSTALLED_VERSION=$("$INSTALL_DIR/func" --version) || exit 1
-if [ "$INSTALLED_VERSION" != '5.0.0-preview.5' ]; then echo "Unexpected CLI version: $INSTALLED_VERSION" >&2; exit 1; fi
+if [ "${INSTALLED_VERSION%%+*}" != '5.0.0-preview.5' ]; then echo "Unexpected CLI version: $INSTALLED_VERSION" >&2; exit 1; fi
 func5() { "$INSTALL_DIR/func" "$@"; }
 func5 --verbose
 cd -- "$BUGBASH_ROOT"
 ```
 
-**Stop if the version is not exactly `5.0.0-preview.5`.** Keep this terminal open. Your normal `func` may still point to v4; use `func5` in the examples.
+**Stop if the version is not `5.0.0-preview.5`.** The CLI appends a build suffix (for example, `5.0.0-preview.5+9807f09…`); the check ignores it. Keep this terminal open. Your normal `func` may still point to v4; use `func5` in the examples.
 
 Preview 5 installers target Windows x64/ARM64, Linux glibc x64/ARM64, and macOS Intel/Apple silicon. If the build for your platform is unavailable, skip that test and tell the coordinator. Do not substitute another version. Alpine/musl is not covered.
 

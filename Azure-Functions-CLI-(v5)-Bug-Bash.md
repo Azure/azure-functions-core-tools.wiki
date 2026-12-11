@@ -1,18 +1,30 @@
-# Azure Functions CLI v5 Preview 5 Bug Bash
+# Azure Functions CLI v5 RC2 Bug Bash
 
-**Version:** `5.0.0-preview.5`  
+**Build:** the RC2 nightly (`5.0.0-rc.2.x`), installed with one script. See [Install](#install).  
 **[File a CLI v5 bug](https://github.com/Azure/azure-functions-core-tools/issues/new?template=03-v5-bug-report.yml)** · [CLI documentation](https://aka.ms/func-cli)
 
 **Start with one local test, then explore.** This is a bug bash, not a certification checklist. Report confusing behavior and missing prerequisites as well as failures. Do not deploy to Azure, use customer data, or change authentication to unblock a test.
+
+Some published docs are behind RC2. Where they disagree with this page, follow this page and file the difference as a documentation bug.
+
+## What changed since Preview 5
+
+- Installing is one command: a script installs the nightly CLI as a .NET tool. No downloads and no environment variables.
+- `func init` and `func new` take a **template name** as the positional argument, not a folder. Use `--output` (`-o`) for the folder: `func init --stack node --language javascript --output node-app`, then `func new httptrigger --output node-app --name hello`.
+- `func quickstart` is gone. Quickstart sample apps are template packages: `func templates search`, `func templates install`, then `func init <short-name>`.
+- New `func templates` commands: `list`, `details`, `search`, `install`, `uninstall` and `update`. Templates ship inside each stack workload.
+- `workload list`, `workload search` and `profile list` take `--format json` instead of `--json`.
+- `func init` and `func new` ask before running template scripts: `--allow-scripts yes|no|prompt`.
+- Python projects use uv and pin Python 3.15 by default. `--package-manager pip` uses the Python on your PATH (3.11 or later).
 
 ## What can I test?
 
 | Category | Areas to explore |
 | --- | --- |
-| Recommended | Installation and version checks, setup, profiles, workloads, CLI update, and local execution |
-| Optional regression | Quickstart browsing and scaffolding with an available template and the required local tools and dependencies |
-| Stack-specific | Node.js, Python, and .NET isolated, with the prerequisites below |
-| Exploratory | Go (Flex only); assigned Java, PowerShell, and platform-specific tests |
+| Recommended | Installation and version checks, setup, workloads, and local execution (`init`, `new`, `run`) |
+| Templates | `func templates list`, `details`, `search` and `install`, and quickstart sample apps |
+| Stack-specific | Node.js (JavaScript and TypeScript), Python, and .NET isolated (C#), with the prerequisites below |
+| Exploratory | Go (Flex only), F#, PowerShell and Java; profiles; CLI update |
 | Assigned prerequisites | Installer recovery, publisher trust, specific workload versions, and incompatible-bundle checks |
 
 Use the prerequisites and limits in the detailed sections below.
@@ -24,255 +36,261 @@ Choose a language stack to test. Use a disposable directory and keep your existi
 | Stack | Local prerequisite |
 | --- | --- |
 | Node.js | Supported Node.js LTS and npm |
-| Python | Supported Python 3, `venv`, and pip |
-| .NET isolated | .NET 10 SDK for the baseline scenario |
+| Python | uv (the default), or Python 3.11 or later with `venv` and pip |
+| .NET isolated | .NET 10 SDK (`net10.0` is the default target) |
 | Go (exploratory, Flex) | Go 1.24+ and assigned compatible worker/packages |
+| Every stack | .NET 10 SDK or later (the CLI installs as a .NET tool) |
+| Every stack | Azurite (`npm install -g azurite`) or Docker. `func run` starts it when `AzureWebJobsStorage` points to local storage, which new projects do. |
 
-Use PowerShell 7+ on Windows, or Bash on Linux/macOS. You do not need the .NET SDK for Node.js, Python, or Go tests.
+Use PowerShell on Windows, or bash on Linux/macOS.
 
-### Configure the test environment
+### Install
 
-Set these in **every terminal used for CLI commands**, including any second terminal. The installers do not configure them.
+One script installs the nightly CLI as a .NET global tool. Its options (the `func` alias and the Python settings) apply **to the current terminal only**. Nothing is written to your profile, and your v4 `func` stays as it is. Open a new terminal, run it there, and use that terminal for CLI commands.
 
-**PowerShell**
-
-```powershell
-$env:FUNC_CLI_WORKLOADS_SOURCE = 'https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json'
-$env:FUNC_CLI_QUICKSTART_MANIFEST_URL = 'https://raw.githubusercontent.com/Azure/azure-functions-templates/dev/Functions.Templates/Template-Manifest/manifest.json'
-$env:FUNC_CLI_WORKLOADS_PRERELEASE = 'true'
-```
-
-**Bash / zsh**
-
-```bash
-export FUNC_CLI_WORKLOADS_SOURCE='https://pkgs.dev.azure.com/azfunc/public/_packaging/pre-release/nuget/v3/index.json'
-export FUNC_CLI_QUICKSTART_MANIFEST_URL='https://raw.githubusercontent.com/Azure/azure-functions-templates/dev/Functions.Templates/Template-Manifest/manifest.json'
-export FUNC_CLI_WORKLOADS_PRERELEASE='true'
-```
-
-### Install Preview 5 without replacing v4
-
-Use an **unused** test root. The commands pin the version, isolate CLI/workload state, and avoid PATH/profile changes.
-
-**Windows / PowerShell**
+**Windows (PowerShell)**
 
 ```powershell
-$BugBash = Join-Path $HOME 'func-bugbash-preview5'
-$InstallPath = Join-Path $BugBash 'install'
-$InstallerScript = Join-Path $BugBash 'install.ps1'
-$env:FUNC_CLI_HOME = Join-Path $BugBash 'cli-home'
-$env:FUNC_CLI_WORKLOADS_HOME = Join-Path $BugBash 'workloads-home'
-New-Item -ItemType Directory -Path $BugBash -ErrorAction Stop | Out-Null
-Invoke-WebRequest 'https://raw.githubusercontent.com/Azure/azure-functions-core-tools/v5.0.0-preview.5/install.ps1' -OutFile $InstallerScript -ErrorAction Stop
-pwsh -NoProfile -File $InstallerScript -Version 5.0.0-preview.5 -InstallPath $InstallPath -SkipPath
-if ($LASTEXITCODE -ne 0) { throw 'Preview 5 installation failed.' }
-$InstalledVersion = (& (Join-Path $InstallPath 'func.exe') --version | Out-String).Trim()
-if ($LASTEXITCODE -ne 0 -or $InstalledVersion.Split('+')[0] -cne '5.0.0-preview.5') { throw "Unexpected CLI version: $InstalledVersion" }
-Set-Alias func5 (Join-Path $InstallPath 'func.exe')
-func5 --verbose
-Set-Location $BugBash
+iex "& { $(irm https://aka.ms/func-cli/nightly/install.ps1) } -AddAlias"
 ```
 
-**Linux / macOS (Bash)**
+**Linux / macOS**
 
 ```bash
-BUGBASH_ROOT="$HOME/func-bugbash-preview5"
-INSTALL_DIR="$BUGBASH_ROOT/install"
-export FUNC_CLI_HOME="$BUGBASH_ROOT/cli-home"
-export FUNC_CLI_WORKLOADS_HOME="$BUGBASH_ROOT/workloads-home"
-mkdir -- "$BUGBASH_ROOT" || { echo 'Choose a new, unused test directory.' >&2; exit 1; }
-curl -fsSL 'https://raw.githubusercontent.com/Azure/azure-functions-core-tools/v5.0.0-preview.5/install.sh' -o "$BUGBASH_ROOT/install.sh" || exit 1
-bash "$BUGBASH_ROOT/install.sh" --version 5.0.0-preview.5 --install-path "$INSTALL_DIR" --skip-path || exit 1
-INSTALLED_VERSION=$("$INSTALL_DIR/func" --version) || exit 1
-if [ "${INSTALLED_VERSION%%+*}" != '5.0.0-preview.5' ]; then echo "Unexpected CLI version: $INSTALLED_VERSION" >&2; exit 1; fi
-func5() { "$INSTALL_DIR/func" "$@"; }
-func5 --verbose
-cd -- "$BUGBASH_ROOT"
+source <(curl -fsSL https://aka.ms/func-cli/nightly/install.sh) --add-alias
 ```
 
-**Stop if the version is not `5.0.0-preview.5`.** The CLI appends a build suffix (for example, `5.0.0-preview.5+9807f09…`); the check ignores it. Keep this terminal open. Your normal `func` may still point to v4; use `func5` in the examples.
+No Core Tools v4 on this machine? The plain form is enough: `irm https://aka.ms/func-cli/nightly/install.ps1 | iex` or `source <(curl -fsSL https://aka.ms/func-cli/nightly/install.sh)`. Testing Python? Add `-Python` (PowerShell) or `--python` (bash). Use `source` as shown: a script piped into `bash` can't set the alias or variables in your shell.
 
-Preview 5 installers target Windows x64/ARM64, Linux glibc x64/ARM64, and macOS Intel/Apple silicon. If the build for your platform is unavailable, skip that test and tell the coordinator. Do not substitute another version. Alpine/musl is not covered.
+The script:
+
+- Installs or updates `Azure.Functions.Cli` from the nightly feed. It needs the .NET 10 SDK or later.
+- Sets no `FUNC_CLI_*` variables. The nightly gets its workloads from the nightly feed, built with the same nightly, and allows prerelease workloads by default. If `FUNC_CLI_WORKLOADS_SOURCE` is already set, the script warns you: remove it as the warning says, so workloads come from the nightly feed.
+- With `-AddAlias` / `--add-alias`, makes `func` run the nightly in this terminal, even when v4 is earlier on PATH.
+- With `-Python` / `--python`, also sets `UV_DEFAULT_INDEX` and `PIP_INDEX_URL` for this terminal.
+
+Check the version:
+
+```text
+func --version
+```
+
+**Stop if the version doesn't start with `5.0.0-rc.2`.** If it shows `5.0.0-rc.1…`, the RC2 build isn't on the feed yet: wait for the go in the bug bash chat, then run the install command again.
+
+**Run the install command in every terminal you use for CLI commands.** If it updates the CLI to a newer nightly, workloads and templates reset, so run `func setup` again. Then make a new, empty folder for your test projects and work from it.
 
 ## 2. Run one local end-to-end test
 
-Start with one of these examples. Use a fresh project name for each test. Choose an **HTTP trigger** when prompted and anonymous authentication if offered. You can inspect templates with `func5 new "PROJECT_DIRECTORY" --list`.
+Start with one of these examples. Use a fresh project name for each test, and run them from your test folder. Local runs don't check function keys, so you can call the HTTP function without a key.
 
-> If function generation fails, report it. You can still test initialization and host startup, but an empty app has no HTTP endpoint. For an HTTP invocation test, try an available Quickstart or a prepared app with an HTTP function. Listing templates does not prove function generation works.
+> If function generation fails, report it. Node.js, .NET and Go projects also get a sample HTTP function from `init`, so you can still test host startup. `func templates list` shows the installed templates, but listing doesn't prove generation works.
+
+**Test both output modes.** The examples use plain output. Then repeat them in a new project with `--format json` added to `func setup`, `func new` and `func run`. `func new` prints one JSON result (check `success`, `files` and `post_action_status`); `setup` and `run` print one JSON event per line. `func init` has no `--format` option.
 
 ### Node.js — JavaScript
 
 ```text
-func5 setup --features node --non-interactive
-func5 init node-app --stack node --language JavaScript
-func5 new node-app --name hello
-func5 run node-app --format plain
+func setup --features node --non-interactive
+func init --stack node --language javascript --output node-app
+func new httptrigger --output node-app --name hello
+func run node-app --format plain
 ```
 
-If the host starts and the function was created, call the URL it prints (typically `http://localhost:7071/api/hello`). On Windows use `curl.exe`; elsewhere use `curl`. Stop the host with Ctrl+C. Check npm dependencies and generated files. **Optional:** repeat with `--language TypeScript`, checking compilation and shutdown.
+Call the URL it prints (typically `http://localhost:7071/api/hello`). On Windows use `curl.exe`; elsewhere use `curl`. Stop the host with Ctrl+C. Check npm dependencies and generated files. **Optional:** repeat with `--language typescript`, checking compilation and shutdown. TypeScript `init` prints `Error: npm warn deprecated glob@10.5.0…` and still succeeds (known issue).
 
 ### Python
 
 ```text
-func5 setup --features python --non-interactive
-func5 init python-app --stack python
-func5 new python-app --name hello
-func5 run python-app --format plain
+func setup --features python --non-interactive
+func init --stack python --output python-app
+func new httptrigger --output python-app --name hello
+func run python-app --format plain
 ```
 
-Start without an unrelated virtual environment active. Check `.venv` creation/reuse and `requirements.txt` installation. Invoke the printed HTTP endpoint and stop with Ctrl+C. For Windows ARM64 or target-profile scenarios, use only supported prerequisites assigned by the coordinator.
+The default project uses uv and pins Python 3.15; uv downloads that Python if needed. To use pip and the Python on your PATH (3.11 or later), add `--package-manager pip` to `init`. Start without an unrelated virtual environment active. Check `.venv` creation and dependency installation, invoke the endpoint, and stop with Ctrl+C. For Windows ARM64 or target-profile scenarios, use only supported prerequisites assigned by the coordinator.
 
 ### .NET isolated
 
 ```text
-func5 setup --features dotnet --non-interactive
-func5 init dotnet-app --stack dotnet --language "C#"
-func5 new dotnet-app --name Hello
-func5 run dotnet-app --format plain
+func setup --features dotnet --non-interactive
+func init --stack dotnet --language csharp --output dotnet-app
+func new httptrigger --output dotnet-app --name Hello
+func run dotnet-app --format plain
 ```
 
-The baseline scenario targets `net10.0`. Check restore/build and the isolated-worker project. Invoke the printed HTTP endpoint and stop with Ctrl+C. **Optional:** F# initialization or an assigned .NET 11 scenario with the required SDK. Do not treat .NET in-process setup as a supported flow.
+The default target is `net10.0`. Check restore/build and the isolated-worker project, invoke the endpoint, and stop with Ctrl+C. **Optional:** `--target-framework net11.0` on `init` (needs the .NET 11 SDK), or F# with `--language fsharp`. The stack ID is `dotnet`; `dotnet-isolated` isn't accepted. Do not treat .NET in-process as a supported flow.
 
 ### Go — exploratory, Flex only
 
-Only use assigned compatible worker/packages. Go initialization already includes an HTTP `hello` function; no `func new` step is required.
+Only use assigned compatible worker/packages. Go projects include a sample HTTP function; no `func new` step is required.
 
 ```text
-func5 setup --features go --profile flex --non-interactive
-func5 init go-app --stack go
-func5 profile set flex go-app
-func5 run go-app --profile flex --format plain
+func setup --features go --profile flex --non-interactive
+func init --stack go --output go-app
+func profile set flex go-app
+func run go-app --profile flex --format plain
 ```
 
 Invoke the printed HTTP endpoint. Check `go mod tidy`, build errors, response, and clean child-process shutdown. Skip if prerequisites are unavailable.
 
-**Second terminal:** Use it to call the endpoint. If running CLI commands there, repeat the environment setup and invoke the same isolated Preview 5 executable. Keep logs outside any directory you might force-clean.
+**Second terminal:** Use it to call the endpoint. To run CLI commands there, run the install command there first. Keep logs outside any directory you might force-clean.
 
 ## 3. Choose another area to explore
 
-You do **not** need to complete every example. Try `--help`, invalid input, noninteractive input, and Ctrl+C where relevant. Report unclear errors, hangs, unexpected changes, and missing options.
+You do **not** need to complete every example. Try `--help`, invalid input, non-interactive input, and Ctrl+C where relevant. Report unclear errors, hangs, unexpected changes, and missing options.
 
 ### Setup and profiles
 
 ```text
-func5
-func5 help
-func5 help workload
-func5 --version
-func5 --verbose
-func5 setup
-func5 setup --features node --non-interactive
-func5 setup --yes --non-interactive
-func5 setup --features node --non-interactive --check --format json
-func5 profile list
-func5 profile show flex
-func5 profile set flex "PROJECT_DIRECTORY"
+func
+func help
+func help workload
+func --version
+func --verbose
+func setup
+func setup --features node --non-interactive
+func setup --yes --non-interactive
+func setup --features node --non-interactive --check --format json
+func profile list
+func profile show flex
+func profile set flex "PROJECT_DIRECTORY"
 ```
 
-- `--yes` skips selection; it does not install every Stack. Test unknown features/profiles and missing dependencies.
-- In JSON check mode, expect newline-delimited JSON events rather than one final JSON document. Startup/parser errors may differ.
-- Test profile changes only on disposable projects. An unsupported Stack/profile combination should fail before worker acquisition.
+- `--yes` skips the stack picker. In a project it sets up the project's stack; outside one, only the host and extension bundle. Test unknown features/profiles and missing dependencies.
+- In JSON check mode, expect newline-delimited JSON events rather than one final JSON document.
+- Test profile changes only on disposable projects. An unsupported stack/profile combination should fail before worker acquisition.
+
+### Templates and quickstart samples
+
+```text
+func templates list
+func templates list --ignore-constraints
+func templates details httptrigger
+func templates details javascript
+func templates search http
+func templates install Azure.Functions.Templates.HttpTypeScript
+func init functions-quickstart-typescript-http --output quickstart-app
+func templates uninstall Azure.Functions.Templates.HttpTypeScript
+```
+
+- `templates list` hides templates whose stack isn't installed and says how many it hid.
+- `templates search` uses a temporary index of quickstart sample packages. It doesn't list the item templates that ship with each stack.
+- `func new <template> --help` doesn't show template options; `templates details` does.
+- For a sample app, follow its README to prepare local dependencies. Do not run cloud deployment steps such as `azd up`.
 
 ### Workloads
 
 ```text
-func5 workload search node --prerelease --json
-func5 workload list --all-versions --json
-func5 workload update node --prerelease
-func5 workload prune node
+func workload search node --prerelease --format json
+func workload list --all-versions --format json
+func workload update node --prerelease
+func workload prune node
 ```
 
-**Optional, destructive within isolated workload state:** install, repeat, force, and uninstall an assigned workload. Record inventory before and after; unrelated packages must remain intact.
+**Optional, destructive (affects only this nightly's workloads):** install, repeat, force, and uninstall an assigned workload. Record inventory before and after; unrelated packages must remain intact.
 
 ```text
-func5 workload install node --version 1.0.0-preview.2 --prerelease
-func5 workload uninstall node --all-versions
+func workload install node --version ASSIGNED_VERSION --prerelease
+func workload uninstall node --all-versions
 ```
 
-The pinned Node version is for an optional regression test. Skip it unless assigned and available. Likewise, use the Host package/version below only for an assigned acquisition test:
+Use a pinned Host package only for an assigned acquisition test:
 
 ```text
-func5 workload install Azure.Functions.Cli.Workloads.Host --exact --version 4.1048.200-preview.3 --prerelease
+func workload install Azure.Functions.Cli.Workloads.Host --exact --version ASSIGNED_VERSION --prerelease
 ```
 
-`--version` on workload update identifies the installed version to replace, not the target. By default update stays within the installed major version. Prune keeps the highest installed version; it is not profile-aware. `--exact` requires a full package ID. Use an assigned local `.nupkg` as the positional install argument, not `--source`. Do not silently fall back to nuget.org.
+`--version` on workload update identifies the installed version to replace, not the target. By default update stays within the installed major version (`--major` allows more). Prune keeps the highest installed version; it is not profile-aware. `--exact` requires a full package ID. Use an assigned local `.nupkg` as the positional install argument, not `--source` (folders are rejected), and add `--allow-untrusted` only for assigned development packages. Do not silently fall back to nuget.org.
 
-### CLI update — use a separate disposable install
+### CLI update
 
 ```text
-func5 update
-func5 update --prerelease
-func5 update --version 5.0.0-preview.5
-func5 update --version 5.0.0-preview.5 --yes
+func update
+func update --prerelease
 ```
 
-Test one case at a time and restore Preview 5 before continuing. A same-version success is a no-op, **not** a replacement test. Exact version selection can choose an older or preview version; unpinned selection must not downgrade. Test accept, decline, cancellation, and missing metadata only with assigned fixtures. Never edit a working install's `func.installation.json` to authorize an update. Script-managed installs use `schemaVersion: 1` and `updatePolicy: "in-place"`; externally managed installs should provide package-manager guidance instead of self-updating. Report recovery paths and partial failures accurately.
+The nightly is a .NET tool, not an installer-managed install, so `func update` must not replace it; externally managed installs should give package-manager guidance instead. Report what it does. To move to a newer nightly, run the install command again. Installer-managed update tests (accept, decline, cancellation, recovery) are assigned separately. Never edit a working install's `func.installation.json` to authorize an update.
 
-### Init, New, Run, and Quickstart
+### Init, New and Run
 
 ```text
-func5 init --help
-func5 new --help
-func5 run --help
-func5 quickstart list
-func5 quickstart list --stack python
-func5 quickstart info "TEMPLATE_ID"
-func5 quickstart quickstart-app --stack python --template "TEMPLATE_ID"
+func init --help
+func new --help
+func run --help
+func new --list
 ```
 
-Use IDs returned by `quickstart list`. Follow the generated README to find the function app directory and prepare local dependencies; do not run cloud deployment steps. Test a missing ID, combined filters, and a populated disposable destination. Optional: `--fetch http` and `--fetch git` in separate empty directories (Git must be installed for Git mode).
+`start` is an alias for `run`. Test paths with spaces and an explicit directory versus running inside it. Pass the project directory, not `host.json`. `func new --list` still says listing is temporarily unavailable; use `func templates list` instead. To load several functions, repeat the option: `--functions A --functions B`.
 
-`start` is an alias for `run`. Test paths with spaces and an explicit directory versus running inside it. Pass the project directory, not `host.json`. For `func new`, test `--list` and help even if generation is unavailable. Do not interpret listing as proof of generation.
+**Template scripts:** templates that run a script ask first. On `func init` and `func new`, try `--allow-scripts no`, `yes` and `prompt`. A declined script shows manual instructions, and the command still succeeds.
 
-**Optional automation test:** In a disposable project, replace `TEMPLATE_ID` with an available function template ID and supply any additional required template options.
+**Output guard:** `func new` must refuse a `--name` that would write outside the project or under `.func/`.
+
+**Optional automation test:** In a disposable project, replace `TEMPLATE` with a short name from `templates list` and supply any required template options.
 
 ```text
-func5 new "PROJECT_DIRECTORY" --template "TEMPLATE_ID" --name hello --non-interactive
+func new TEMPLATE --output PROJECT_DIRECTORY --name hello --non-interactive
 ```
 
-Missing required input must fail without prompting. If the required template is unavailable, skip this test and report the missing prerequisite.
+Missing required input must fail without prompting.
 
 ### Terminal and output behavior
 
 - **Ctrl+C:** prompts, downloads, local runs, and dashboard exit without leaked processes.
 - **Non-TTY:** redirected stdin/stdout should not hang or accidentally prompt.
-- **Output:** try `func5 run "PROJECT_DIRECTORY" --format compact`, `plain`, and `json`; JSON output should be one event per line.
-- **Color:** try `NO_COLOR=1 func5 help | cat` (Bash), or set `$env:NO_COLOR = '1'` before `func5 help` (PowerShell).
+- **Output:** try `func run "PROJECT_DIRECTORY" --format compact`, `plain`, and `json`; JSON output should be one event per line.
+- **Color:** try `NO_COLOR=1 func help | cat` (Bash), or set `$env:NO_COLOR = '1'` before `func help` (PowerShell).
 - **Telemetry opt-out:** `FUNC_CLI_TELEMETRY_OPTOUT=1` and legacy `FUNCTIONS_CORE_TOOLS_TELEMETRY_OPTOUT=1` should not change normal command output.
 
-## 4. Preview 5 focus areas and limitations
+## 4. RC2 focus areas and known issues
 
-If you have an assigned focus area, prioritize: installer upgrade/coexistence, workload publisher trust, setup and npm networking, Python platform support, .NET 11, Host/worker acquisition, CLI update, and terminal recovery. Ask the coordinator if a required Stack/platform combination is unclear.
+If you have an assigned focus area, prioritize: Python (uv and pip, on Windows and macOS), Node.js TypeScript, .NET 10 and 11, templates and quickstart samples, template script consent, workload install and update, Host/worker acquisition, and Ctrl+C cleanup. Ask the coordinator if a required stack/platform combination is unclear.
 
 Useful optional checks:
 
-- **Installer upgrade:** force-upgrade an earlier v5 disposable install; check version, workload preservation, wrapper permissions and argument forwarding. On Unix, inspect `0755` permissions, restrictive `umask`, and replacement of old `0700` wrappers.
 - **Profiles/bundles:** unsupported target-profile combinations should fail before worker acquisition. With assigned incompatible-bundle fixtures, listing may remain available while generation is rejected without writing files.
-- **Init/Quickstart safety:** test adoption/healing and `--force` with sentinel files in disposable destinations only. Decline or cancellation must preserve files. Never test destructive behavior in an existing project.
-- **Failure/recovery:** use only supplied installer-failure fixtures; report whether the previous installation survived or where recovery data was retained.
+- **Init safety:** test `--force` with sentinel files in disposable destinations only; `init --force` clears the folder except `.git`. Decline or cancellation must preserve files. Never test destructive behavior in an existing project.
+- **Failure/recovery:** use only supplied failure fixtures; report whether the previous installation survived or where recovery data was retained.
 
-**Known limits:** Preview 5 is not production-ready or at v4 parity. The Templates redesign is not included in this preview. Java and PowerShell are exploratory unless assigned supported fixtures; Go is exploratory and Flex-only. npm testing requires the exact supplied package. General prerelease selection does not enable every preview bundle/template channel. Update replacement/recovery is under test, not a proven guarantee.
+**Known issues.** Search the issues before filing, and add your details to an existing one.
+
+| Issue | Workaround |
+| --- | --- |
+| TypeScript `init` prints `Error: npm warn deprecated glob@10.5.0…` but succeeds ([#6204](https://github.com/Azure/azure-functions-core-tools/issues/6204)) | None needed; the project is fine. |
+| `func new --list` says template listing is temporarily unavailable | Use `func templates list`. |
+| `func templates search` lists only quickstart sample packages (temporary index) | Use `func templates list` for installed templates. |
+| Ctrl+C before the functions load can exit 130 and leave Azurite running | Stop the leftover `node … azurite` process. |
+| On Windows, Ctrl+C also asks `Terminate batch job (Y/N)?` | Answer `Y`. The nightly .NET tool starts through a batch file (`func.cmd`), so this isn't a CLI bug; don't file it. |
+| `func run --functions A B` doesn't load both | Repeat the option: `--functions A --functions B`. |
+| Python defaults to uv and Python 3.15; behind a PyPI mirror, uv can fail | Add `--package-manager pip` to `func init`. |
+| On Linux, .NET restore can fail to find `dotnet` even when it's on PATH | Set `DOTNET_ROOT` to your .NET install folder. |
+
+**Known limits:** RC2 is a release candidate, not a production release. Java and PowerShell are exploratory unless assigned; Go is exploratory and Flex-only. General prerelease selection does not enable every preview bundle/template channel. Update replacement/recovery is under test, not a proven guarantee.
 
 ## 5. Report bugs
 
-**[File a CLI v5 bug](https://github.com/Azure/azure-functions-core-tools/issues/new?template=03-v5-bug-report.yml)** for failures, confusing behavior, poor errors, missing documentation, or naming issues. If unsure, file it.
+**[File a CLI v5 bug](https://github.com/Azure/azure-functions-core-tools/issues/new?template=03-v5-bug-report.yml)** for failures, confusing behavior, poor errors, missing documentation, or naming issues. If unsure, file it. Titles start with `[v5-rc2]`.
 
-Include:
+The form asks for:
 
-1. `func5 --verbose` output and exact command.
-2. OS, architecture, shell, Stack, and relevant Host/runtime or workload versions.
-3. Expected versus actual behavior, exit code, and minimal reproduction.
-4. Relevant logs, profile, and template ID when applicable.
+1. `func --verbose` output.
+2. OS and shell, and the stack with its runtime version.
+3. A description, the exact commands, the expected behavior, and the actual behavior with the full output. Set `NO_COLOR=1` before copying colored output.
+4. For a crash, the stack trace or `--verbose` output.
 
-Remove secrets and customer information. Tell the coordinator about unavailable prerequisites or builds. When comparing previews, say which version you tested.
+Remove secrets and customer information. Tell the coordinator about unavailable prerequisites or builds.
 
 ## 6. Cleanup and troubleshooting
 
-Stop only your test processes (Ctrl+C). Save issue links and useful logs. Close the terminal to discard session-only variables and the `func5` alias/function. Inspect your disposable test root before removing it; **do not delete v4, shared caches, your normal `.azure-functions` directory, or unrelated projects**. Undo only PATH/profile changes you deliberately made.
+Stop only your test processes (Ctrl+C). Save issue links and useful logs. Close the terminal to discard the script's settings and the `func` alias. Inspect your test folder before removing it; **do not delete v4, shared caches, your normal `.azure-functions` directory, or unrelated projects**. To remove the nightly CLI, run `dotnet tool uninstall -g Azure.Functions.Cli`.
 
-**Workload not found or wrong alias:** Confirm `FUNC_CLI_WORKLOADS_SOURCE` and `FUNC_CLI_WORKLOADS_PRERELEASE` in the current terminal. Remove a conflicting `--source` override; use the designated prerelease feed, not nuget.org.
+If an earlier nightly script added a `func` alias to your profile, delete the `# Azure Functions CLI nightly` line and the line under it.
 
-**Quickstart templates missing:** Confirm `FUNC_CLI_QUICKSTART_MANIFEST_URL` in the current terminal. If results remain stale, stop the CLI and move only the `quickstart` cache under your isolated `FUNC_CLI_HOME` to a uniquely named backup; retry `func5 quickstart list`. Do not reset shared/default CLI state.
+**Workload not found or wrong version:** the nightly takes workloads from its own feed. Make sure `FUNC_CLI_WORKLOADS_SOURCE` isn't set (`Remove-Item Env:FUNC_CLI_WORKLOADS_SOURCE` in PowerShell, `unset FUNC_CLI_WORKLOADS_SOURCE` in bash), don't pass `--source`, and don't use nuget.org.
+
+**Python worker never connects** (`Starting worker process failed`): report it with your Python version and the `func workload list` output.
+
+**Template search results look stale:** run `func templates search http --force-refresh`.
 
 **Missing build or fixture:** Skip that subcase, record what was unavailable, and continue unrelated tests. Do not substitute a different CLI build or change authentication.
 

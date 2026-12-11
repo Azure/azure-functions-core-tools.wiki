@@ -1,5 +1,3 @@
-# Azure Functions CLI v5 RC2 Bug Bash
-
 **Build:** the RC2 nightly (`5.0.0-rc.2.x`), installed with one script. See [Install](#install).  
 **[File a CLI v5 bug](https://github.com/Azure/azure-functions-core-tools/issues/new?template=03-v5-bug-report.yml)** · [CLI documentation](https://aka.ms/func-cli)
 

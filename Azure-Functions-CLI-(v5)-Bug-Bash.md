@@ -67,6 +67,13 @@ The script:
 - With `-AddAlias` / `--add-alias`, makes `func` run the nightly in this terminal, even when v4 is earlier on PATH.
 - With `-Python` / `--python`, also sets `UV_DEFAULT_INDEX` and `PIP_INDEX_URL` for this terminal.
 
+**Used -AddAlias before December 12? Remove the old alias**
+
+The older install script added a `func` alias to your PowerShell profile or shell startup file, so every new terminal runs the nightly v5 CLI as `func` and hides Core Tools v4. The current script adds `func5` for the current terminal only and never edits these files.
+- PowerShell: run `notepad $PROFILE.CurrentUserAllHosts`, delete the line `# Azure Functions CLI nightly` and the line under it, save, and open a new terminal. PowerShell 7 and Windows PowerShell 5.1 use different profile files; check both if you used both.
+- bash or zsh: delete the same two lines from `~/.bashrc`, `~/.zshrc` or `~/.bash_profile`, then open a new terminal.
+- Check: in a new terminal, `Get-Command func` (PowerShell) or `type func` (bash/zsh) no longer points to the `.dotnet/tools` folder.
+
 Check the version:
 
 ```text

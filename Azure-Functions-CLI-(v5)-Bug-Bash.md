@@ -44,28 +44,49 @@ Use PowerShell on Windows, or bash on Linux/macOS.
 
 ### Install
 
-One script installs the nightly CLI as a .NET global tool. Its options (the `func` alias and the Python settings) apply **to the current terminal only**. Nothing is written to your profile, and your v4 `func` stays as it is. Open a new terminal, run it there, and use that terminal for CLI commands.
+One script installs the nightly CLI as a .NET global tool, so you test the same `func` command users get. It writes nothing to your profile or PATH, and your v4 install isn't changed. Open a new terminal, run the script there, and use that terminal for CLI commands.
 
-**Windows (PowerShell)**
+#### Windows (PowerShell)
 
 ```powershell
-iex "& { $(irm https://aka.ms/func-cli/nightly/install.ps1) } -AddAlias"
+irm https://aka.ms/func-cli/nightly/install.ps1 | iex
 ```
 
-**Linux / macOS**
+#### Linux / macOS (bash or zsh)
 
 ```bash
-source <(curl -fsSL https://aka.ms/func-cli/nightly/install.sh) --add-alias
+eval "$(curl -fsSL https://aka.ms/func-cli/nightly/install.sh | bash)"
 ```
 
-No Core Tools v4 on this machine? The plain form is enough: `irm https://aka.ms/func-cli/nightly/install.ps1 | iex` or `source <(curl -fsSL https://aka.ms/func-cli/nightly/install.sh)`. Testing Python? Add `-Python` (PowerShell) or `--python` (bash). Use `source` as shown: a script piped into `bash` can't set the alias or variables in your shell.
+#### Testing Python?
+Use `iex "& { $(irm https://aka.ms/func-cli/nightly/install.ps1) } -Python"` in PowerShell, or `eval "$(curl -fsSL https://aka.ms/func-cli/nightly/install.sh | bash -s -- --python)"` in bash or zsh.
 
 The script:
-
-- Installs or updates `Azure.Functions.Cli` from the nightly feed. It needs the .NET 10 SDK or later.
+- Installs or updates `Azure.Functions.Cli` to the newest nightly. It needs the .NET 10 SDK or later.
+- Replaces an RC2 you installed from nuget.org, because nightly versions sort above `5.0.0-rc.2`. When the version changes, workloads and templates reset, so run `func setup` again.
 - Sets no `FUNC_CLI_*` variables. The nightly gets its workloads from the nightly feed, built with the same nightly, and allows prerelease workloads by default. If `FUNC_CLI_WORKLOADS_SOURCE` is already set, the script warns you: remove it as the warning says, so workloads come from the nightly feed.
-- With `-AddAlias` / `--add-alias`, makes `func` run the nightly in this terminal, even when v4 is earlier on PATH.
 - With `-Python` / `--python`, also sets `UV_DEFAULT_INDEX` and `PIP_INDEX_URL` for this terminal.
+
+Check the version:
+
+```text
+func --version
+```
+
+**It must start with `5.0.0-rc`** (today's nightly is `5.0.0-rc.2.ci.26612.0`). If it shows `4.…` or `func` isn't found, Core Tools v4 comes first on your PATH, or the .NET tools folder isn't on it. Put the nightly first for this terminal only, then check again:
+
+```powershell
+$env:PATH = "$HOME\.dotnet\tools;$env:PATH"
+```
+
+```bash
+export PATH="$HOME/.dotnet/tools:$PATH"
+```
+
+#### Want v4 and v5 side by side in one terminal? 
+Install with `iex "& { $(irm https://aka.ms/func-cli/nightly/install.ps1) } -AddAlias"` (PowerShell) or `eval "$(curl -fsSL https://aka.ms/func-cli/nightly/install.sh | bash -s -- --add-alias)"` (bash or zsh). `func` stays as it is, and `func5` runs the nightly in this terminal only; type `func5` wherever the steps say `func`. `func5` points to one installed version, so after an update, rerun the install line, or the `Set-Alias` / `alias` line it prints, in your other terminals.
+
+**In each new terminal,** rerun the PATH line if you needed it, and the install line with `-Python` / `--python` if you test Python. Then make a new, empty folder for your test projects and work from it.
 
 **Used -AddAlias before December 12? Remove the old alias**
 

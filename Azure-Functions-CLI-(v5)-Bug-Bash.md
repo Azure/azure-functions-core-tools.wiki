@@ -63,7 +63,7 @@ Use `iex "& { $(irm https://aka.ms/func-cli/nightly/install.ps1) } -Python"` in 
 
 The script:
 - Installs or updates `Azure.Functions.Cli` to the newest nightly. It needs the .NET 10 SDK or later.
-- Replaces an RC2 you installed from nuget.org, because nightly versions sort above `5.0.0-rc.2`. When the version changes, workloads and templates reset, so run `func setup` again.
+- Replaces a v5 .NET tool you already have (for example from Friday's bug bash), because nightly versions sort above it. When the version changes, workloads and templates reset, so run `func setup` again.
 - Sets no `FUNC_CLI_*` variables. The nightly gets its workloads from the nightly feed, built with the same nightly, and allows prerelease workloads by default. If `FUNC_CLI_WORKLOADS_SOURCE` is already set, the script warns you: remove it as the warning says, so workloads come from the nightly feed.
 - With `-Python` / `--python`, also sets `UV_DEFAULT_INDEX` and `PIP_INDEX_URL` for this terminal.
 
@@ -83,10 +83,16 @@ $env:PATH = "$HOME\.dotnet\tools;$env:PATH"
 export PATH="$HOME/.dotnet/tools:$PATH"
 ```
 
-#### Want v4 and v5 side by side in one terminal? 
-Install with `iex "& { $(irm https://aka.ms/func-cli/nightly/install.ps1) } -AddAlias"` (PowerShell) or `eval "$(curl -fsSL https://aka.ms/func-cli/nightly/install.sh | bash -s -- --add-alias)"` (bash or zsh). `func` stays as it is, and `func5` runs the nightly in this terminal only; type `func5` wherever the steps say `func`. `func5` points to one installed version, so after an update, rerun the install line, or the `Set-Alias` / `alias` line it prints, in your other terminals.
+**Git Bash on Windows:** the PATH line doesn't help there, because the .NET tools folder has only `func.cmd`. Use PowerShell, or run this in that Git Bash window:
 
-**In each new terminal,** rerun the PATH line if you needed it, and the install line with `-Python` / `--python` if you test Python. Then make a new, empty folder for your test projects and work from it.
+```bash
+alias func="$HOME/.dotnet/tools/func.cmd"
+```
+
+#### Want v4 and v5 side by side in one terminal? 
+Install with `iex "& { $(irm https://aka.ms/func-cli/nightly/install.ps1) } -AddAlias"` (PowerShell) or `eval "$(curl -fsSL https://aka.ms/func-cli/nightly/install.sh | bash -s -- --add-alias)"` (bash or zsh). `func` stays as it is, and `func5` runs the nightly in this terminal only; type `func5` wherever the steps say `func`. `func5` points to one installed version, so after an update, run the install line with -AddAlias (or --add-alias) again. 
+
+**In each new terminal,** rerun the PATH line (or the Git Bash alias) if you needed it, and the install line with `-Python` / `--python` if you test Python. Then make a new, empty folder for your test projects and work from it.
 
 **Used -AddAlias before December 12? Remove the old alias**
 
@@ -94,16 +100,6 @@ The older install script added a `func` alias to your PowerShell profile or shel
 - PowerShell: run `notepad $PROFILE.CurrentUserAllHosts`, delete the line `# Azure Functions CLI nightly` and the line under it, save, and open a new terminal. PowerShell 7 and Windows PowerShell 5.1 use different profile files; check both if you used both.
 - bash or zsh: delete the same two lines from `~/.bashrc`, `~/.zshrc` or `~/.bash_profile`, then open a new terminal.
 - Check: in a new terminal, `Get-Command func` (PowerShell) or `type func` (bash/zsh) no longer points to the `.dotnet/tools` folder.
-
-Check the version:
-
-```text
-func --version
-```
-
-**Stop if the version doesn't start with `5.0.0-rc.2`.** If it shows `5.0.0-rc.1…`, the RC2 build isn't on the feed yet: wait for the go in the bug bash chat, then run the install command again.
-
-**Run the install command in every terminal you use for CLI commands.** If it updates the CLI to a newer nightly, workloads and templates reset, so run `func setup` again. Then make a new, empty folder for your test projects and work from it.
 
 ## 2. Run one local end-to-end test
 
@@ -308,7 +304,7 @@ Remove secrets and customer information. Tell the coordinator about unavailable 
 
 ## 6. Cleanup and troubleshooting
 
-Stop only your test processes (Ctrl+C). Save issue links and useful logs. Close the terminal to discard the script's settings and the `func` alias. Inspect your test folder before removing it; **do not delete v4, shared caches, your normal `.azure-functions` directory, or unrelated projects**. To remove the nightly CLI, run `dotnet tool uninstall -g Azure.Functions.Cli`.
+Stop only your test processes (Ctrl+C). Save issue links and useful logs. Close the terminal to discard the script's settings (and `func5`, if you used `-AddAlias`). Inspect your test folder before removing it; **do not delete v4, shared caches, your normal `.azure-functions` directory, or unrelated projects**. To remove the nightly CLI, run `dotnet tool uninstall -g Azure.Functions.Cli`.
 
 If an earlier nightly script added a `func` alias to your profile, delete the `# Azure Functions CLI nightly` line and the line under it.
 
